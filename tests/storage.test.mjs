@@ -46,6 +46,36 @@ test('saves and restores app state from its namespaced key', () => {
   assert.deepEqual(storage.loadAppState(memory, seedState), changed);
 });
 
+test('renames only legacy built-in material labels in saved state and preserves records', () => {
+  const savedState = {
+    materials: [
+      { id: 'material-01', name: '가상 원료 03', manufacturer: '가상 제조사 01' },
+      { id: 'material-02', name: '가상원료03', manufacturer: '가상 제조사 02' },
+      { id: 'material-11', name: '가상 원료 03', manufacturer: '사용자 제조사' },
+      { id: 'custom-01', name: 'Custom Raw', manufacturer: '사용자 제조사' },
+    ],
+    batches: [{ id: 'batch-001', materialId: 'material-01', lotNumber: 'LOT-A100', testNumber: 'QC-101' }],
+    transactions: [{ id: 'inbound-001', batchId: 'batch-001', type: 'inbound', quantity: 60, date: '2026-04-01' }],
+  };
+  const memory = createMemoryStorage([
+    [storage.APP_STORAGE_KEY, JSON.stringify(savedState)],
+    ['other-app-key', 'keep me'],
+  ]);
+
+  const loaded = storage.loadAppState(memory, seedState);
+
+  assert.deepEqual(loaded.materials.map((material) => material.name), [
+    'Alpha Raw',
+    'Beta Raw',
+    '가상 원료 03',
+    'Custom Raw',
+  ]);
+  assert.deepEqual(loaded.batches, savedState.batches);
+  assert.deepEqual(loaded.transactions, savedState.transactions);
+  assert.deepEqual(JSON.parse(memory.getItem(storage.APP_STORAGE_KEY)), loaded);
+  assert.equal(memory.getItem('other-app-key'), 'keep me');
+});
+
 test('recovers malformed saved JSON from seed data without clearing unrelated keys', () => {
   requireFunction('loadAppState');
   const memory = createMemoryStorage([

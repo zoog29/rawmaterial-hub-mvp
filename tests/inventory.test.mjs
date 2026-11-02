@@ -46,6 +46,40 @@ test('searches by material name, lot number, and test number without case sensit
   assert.deepEqual(inventory.searchBatches('qc-148', materials, batches).map((batch) => batch.id), ['b2']);
 });
 
+test('seeds ten clearly named English sample materials for the visible material list', () => {
+  const seeded = sampleData.createSampleData('2026-11-02');
+
+  assert.deepEqual(seeded.materials.map((material) => material.name), [
+    'Alpha Raw',
+    'Beta Raw',
+    'Gamma Raw',
+    'Delta Raw',
+    'Epsilon Raw',
+    'Zeta Raw',
+    'Eta Raw',
+    'Theta Raw',
+    'Iota Raw',
+    'Kappa Raw',
+  ]);
+});
+
+test('searches seeded app data by the displayed material, lot, and test identifiers', () => {
+  const seeded = sampleData.createSampleData('2026-11-02');
+
+  assert.deepEqual(
+    inventory.searchBatches('Alpha Raw', seeded.materials, seeded.batches).map((batch) => batch.id),
+    ['batch-001', 'batch-002'],
+  );
+  assert.deepEqual(
+    inventory.searchBatches('LOT-A100', seeded.materials, seeded.batches).map((batch) => batch.id),
+    ['batch-001', 'batch-002'],
+  );
+  assert.deepEqual(
+    inventory.searchBatches('QC-148', seeded.materials, seeded.batches).map((batch) => batch.id),
+    ['batch-002'],
+  );
+});
+
 test('marks expired, 15-day, and 30-day dates separately from normal expiry', () => {
   requireFunction('getExpiryState');
   const today = '2026-11-02';

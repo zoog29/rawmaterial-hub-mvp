@@ -13,6 +13,19 @@ function dateAtOffset(baseDate, dayOffset) {
   return `${year}-${month}-${day}`;
 }
 
+export const SAMPLE_MATERIAL_NAMES = Object.freeze([
+  'Alpha Raw',
+  'Beta Raw',
+  'Gamma Raw',
+  'Delta Raw',
+  'Epsilon Raw',
+  'Zeta Raw',
+  'Eta Raw',
+  'Theta Raw',
+  'Iota Raw',
+  'Kappa Raw',
+]);
+
 function makeBatch(today, details) {
   return {
     id: details.id,
@@ -32,7 +45,7 @@ export function createSampleData(today = new Date()) {
     const number = String(index + 1).padStart(2, '0');
     return {
       id: `material-${number}`,
-      name: `가상 원료 ${number}`,
+      name: SAMPLE_MATERIAL_NAMES[index],
       manufacturer: `가상 제조사 ${number}`,
     };
   });
