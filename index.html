@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="가상 데이터로 입고·시험 건별 원료 재고를 관리하는 RawMaterial Hub MVP">
+  <title>RawMaterial Hub · 원료 재고·시험 관리</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.mjs"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">RAWMATERIAL HUB · MVP DEMO</p>
+        <h1>원료 재고·시험 관리</h1>
+        <p class="intro">입고일과 시험번호가 다른 건은 따로 기록하고, 출고할 건을 직접 선택합니다.</p>
+      </div>
+      <div class="demo-badge"><span aria-hidden="true">●</span> 가상 데이터</div>
+    </header>
+
+    <section class="summary-grid" aria-label="재고 요약">
+      <article class="summary-card"><span>원료 종류</span><strong id="summary-materials">—</strong></article>
+      <article class="summary-card"><span>입고·시험 건</span><strong id="summary-batches">—</strong></article>
+      <article class="summary-card"><span>현재 재고 합계</span><strong id="summary-stock">—</strong></article>
+    </section>
+
+    <main>
+      <section class="forms-grid" aria-label="입출고 등록">
+        <article class="panel">
+          <div class="panel-heading">
+            <div><p class="section-kicker">RECEIPT · TEST BATCH</p><h2>입고·시험 건 등록</h2></div>
+            <span class="step-mark">01</span>
+          </div>
+          <p class="help-text">같은 원료·로트라도 새 입고와 시험번호는 별도 건으로 등록합니다.</p>
+          <form id="inbound-form" class="entry-form">
+            <label>원료 검색·선택
+              <input name="materialChoice" id="material-search" list="material-options" autocomplete="off" required placeholder="원료명 또는 제조사 입력">
+              <datalist id="material-options"></datalist>
+            </label>
+            <div class="material-actions">
+              <button type="button" id="open-material-dialog" class="button button-secondary">+ 새 원료 추가</button>
+              <button type="button" id="open-materials-dialog" class="button button-secondary">원료 목록 수정</button>
+            </div>
+            <div class="field-row">
+              <label>로트번호
+                <input name="lotNumber" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: LOT-A100">
+              </label>
+              <label>시험번호
+                <input name="testNumber" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: QC-101">
+              </label>
+            </div>
+            <p class="field-note">로트번호·시험번호의 영문 소문자는 자동으로 대문자로 바뀝니다. 숫자와 기호는 사용할 수 있습니다.</p>
+            <div class="field-row">
+              <label>입고일
+                <input type="date" max="9999-12-31" name="receiptDate" id="receipt-date" required>
+              </label>
+              <label>유효기간
+                <input type="date" max="9999-12-31" name="expiryDate" id="expiry-date" required>
+              </label>
+            </div>
+            <p class="field-note">유효기간은 입고일과 같거나 이후 날짜여야 합니다.</p>
+            <div class="field-row">
+              <label>시험 의뢰일
+                <input type="date" max="9999-12-31" name="testRequestDate" id="test-request-date">
+              </label>
+              <label>결과 통보일
+                <input type="date" max="9999-12-31" name="resultNotifiedDate" id="result-notified-date">
+              </label>
+            </div>
+            <p class="field-note">시험 의뢰일을 입력한 경우, 결과 통보일은 같은 날 또는 그 이후여야 합니다.</p>
+            <div class="field-row">
+              <label>시험 상태
+                <select name="testStatus" required>
+                  <option value="의뢰 전">의뢰 전</option>
+                  <option value="진행 중">진행 중</option>
+                  <option value="적합">적합</option>
+                  <option value="부적합">부적합</option>
+                </select>
+              </label>
+              <label>입고 수량 (정수)
+                <input type="number" name="quantity" min="1" step="1" inputmode="numeric" required>
+              </label>
+            </div>
+            <button type="submit" class="button button-primary">입고 건 등록</button>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div><p class="section-kicker">ISSUE · SELECT A BATCH</p><h2>출고 등록</h2></div>
+            <span class="step-mark">02</span>
+          </div>
+          <p class="help-text">원료명·로트·시험번호를 입력해 검색하거나 제안 목록에서 고르세요. 시험 적합·유효기간 이내인 건만 표시됩니다.</p>
+          <form id="outbound-form" class="entry-form">
+            <label>출고할 입고·시험 건 검색·선택
+              <input type="search" name="batchChoice" id="outbound-batch-search" list="outbound-options" autocomplete="off" required placeholder="원료명, 로트번호, 시험번호로 검색">
+              <datalist id="outbound-options"></datalist>
+            </label>
+            <div class="field-row">
+              <label>출고일
+                <input type="date" max="9999-12-31" name="date" id="outbound-date" required>
+              </label>
+              <label>출고 수량 (정수)
+                <input type="number" name="quantity" min="1" step="1" inputmode="numeric" required>
+              </label>
+            </div>
+            <button type="submit" class="button button-dark">선택한 건에서 출고</button>
+          </form>
+          <div id="outbound-hint" class="inline-hint" aria-live="polite"></div>
+          <div class="rule-note"><strong>출고 기준</strong><span>해당 입고·시험 건의 재고 초과 불가 · 시험 부적합·유효기간 경과 건은 출고 불가</span></div>
+        </article>
+      </section>
+
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+
+      <section class="panel data-panel">
+        <div class="panel-heading panel-heading-wide">
+          <div><p class="section-kicker">BATCH STOCK</p><h2>입고·시험 건별 재고</h2></div>
+          <p class="help-text">원료·로트가 같아도 시험번호별 잔량은 합쳐지지 않습니다.</p>
+        </div>
+        <div class="filter-toolbar">
+          <label for="batch-search">원료명·로트번호·시험번호 검색</label>
+          <input id="batch-search" type="search" autocomplete="off" placeholder="예: 가상 원료 01, LOT-A100, QC-101">
+          <span id="search-results-count" aria-live="polite"></span>
+        </div>
+        <div class="aggregate-wrap">
+          <h3>검색 기준 재고 합계</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>원료</th><th>제조자</th><th>로트</th><th class="numeric">로트 총재고</th></tr></thead>
+              <tbody id="aggregate-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="batch-table">
+            <thead><tr><th>원료</th><th>제조자</th><th>로트</th><th>시험번호</th><th>입고일</th><th>시험 의뢰일</th><th>결과 통보일</th><th>시험 상태 · 클릭해 변경</th><th>유효기간</th><th>기한 상태</th><th class="numeric">건별 재고</th><th>출고 상태</th><th>작업</th></tr></thead>
+            <tbody id="batch-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel data-panel">
+        <div class="panel-heading panel-heading-wide">
+          <div><p class="section-kicker">MOVEMENT HISTORY</p><h2>입출고 내역</h2></div>
+          <p class="help-text">각 거래는 선택한 입고·시험 건에 연결됩니다.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>일자</th><th>구분</th><th>원료</th><th>로트</th><th>시험번호</th><th class="numeric">수량</th><th>작업</th></tr></thead>
+            <tbody id="transaction-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <dialog id="material-dialog" class="editor-dialog">
+      <form id="material-form" class="dialog-form">
+        <input type="hidden" name="materialId">
+        <div class="panel-heading"><div><p class="section-kicker">MATERIAL</p><h2 id="material-dialog-title">새 원료 추가</h2></div></div>
+        <label>원료명<input name="name" required autocomplete="off"></label>
+        <label>제조자<input name="manufacturer" required autocomplete="off"></label>
+        <p class="help-text">원료명과 제조자가 모두 같은 품목은 중복 등록하지 않습니다.</p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-secondary" data-close-dialog>취소</button>
+          <button id="material-submit-button" type="submit" class="button button-primary">원료 추가</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="materials-dialog" class="editor-dialog editor-dialog-wide">
+      <div class="panel-heading"><div><p class="section-kicker">MATERIAL DIRECTORY</p><h2>원료 목록 수정</h2></div></div>
+      <label class="management-search-label">원료명·제조자 검색
+        <input id="materials-management-search" type="search" autocomplete="off" placeholder="수정할 원료를 입력하세요">
+      </label>
+      <div class="table-wrap management-table-wrap">
+        <table>
+          <thead><tr><th>원료명</th><th>제조자</th><th>작업</th></tr></thead>
+          <tbody id="materials-rows"></tbody>
+        </table>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="button button-secondary" data-close-dialog>닫기</button>
+      </div>
+    </dialog>
+
+    <dialog id="batch-dialog" class="editor-dialog editor-dialog-wide">
+      <form id="batch-form" class="dialog-form">
+        <input type="hidden" name="batchId">
+        <div class="panel-heading"><div><p class="section-kicker">RECEIPT · TEST BATCH</p><h2>입고·시험 건 수정</h2></div></div>
+        <label>원료 검색·선택<input name="materialChoice" list="material-options" autocomplete="off" required></label>
+        <div class="field-row">
+          <label>로트번호<input name="lotNumber" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <label>시험번호<input name="testNumber" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        </div>
+        <p class="field-note">로트번호·시험번호의 영문 소문자는 자동으로 대문자로 바뀝니다. 숫자와 기호는 사용할 수 있습니다.</p>
+        <div class="field-row">
+          <label>입고일<input type="date" max="9999-12-31" name="receiptDate" required></label>
+          <label>유효기간<input type="date" max="9999-12-31" name="expiryDate" required></label>
+        </div>
+        <p class="field-note">유효기간은 입고일과 같거나 이후 날짜여야 합니다.</p>
+        <div class="field-row">
+          <label>시험 의뢰일<input type="date" max="9999-12-31" name="testRequestDate"></label>
+          <label>결과 통보일<input type="date" max="9999-12-31" name="resultNotifiedDate"></label>
+        </div>
+        <p class="field-note">시험 의뢰일을 입력한 경우, 결과 통보일은 같은 날 또는 그 이후여야 합니다.</p>
+        <label>시험 상태
+          <select name="testStatus" required>
+            <option value="의뢰 전">의뢰 전</option><option value="진행 중">진행 중</option>
+            <option value="적합">적합</option><option value="부적합">부적합</option>
+          </select>
+        </label>
+        <p class="help-text">출고 상태는 시험 상태·유효기간·잔여 재고를 바탕으로 자동 계산됩니다.</p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-secondary" data-close-dialog>취소</button>
+          <button type="submit" class="button button-primary">변경 저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="transaction-dialog" class="editor-dialog">
+      <form id="transaction-form" class="dialog-form">
+        <input type="hidden" name="transactionId">
+        <div class="panel-heading"><div><p class="section-kicker">MOVEMENT HISTORY</p><h2>입출고 내역 수정</h2></div></div>
+        <p id="transaction-context" class="help-text"></p>
+        <label>일자<input type="date" max="9999-12-31" name="date" required></label>
+        <label>수량 (양의 정수)<input type="number" name="quantity" min="1" step="1" required></label>
+        <p class="help-text">구분과 연결된 입고·시험 건은 유지됩니다. 잘못 선택한 건은 삭제 후 올바르게 다시 등록하세요.</p>
+        <p class="help-text">재고가 음수가 되는 변경은 저장되지 않습니다.</p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-secondary" data-close-dialog>취소</button>
+          <button type="submit" class="button button-primary">변경 저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer>데모용 가상 데이터 · 변경 내용은 이 브라우저에 저장됩니다.</footer>
+  </div>
+</body>
+</html>

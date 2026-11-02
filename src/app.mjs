@@ -1,0 +1,715 @@
+import {
+  buildBatchViewModel,
+  calculateBatchBalance,
+  deleteTransaction,
+  normalizeBatchIdentifiers,
+  recordInboundReceipt,
+  recordOutbound,
+  registerMaterial,
+  searchBatches,
+  sortTransactionsForDisplay,
+  updateBatch,
+  updateMaterial,
+  updateTransaction,
+} from './inventory.mjs';
+import { createSampleData } from './sample-data.mjs';
+import { buildOutboundChoiceLabel, resolveOutboundChoice } from './outbound-choices.mjs';
+import { getLinkedDateMinimumUpdate } from './date-inputs.mjs';
+import { uppercaseEnglishLetters } from './identifier-inputs.mjs';
+import { loadAppState, saveAppState } from './storage.mjs';
+
+const sampleData = createSampleData();
+const loadedAppState = loadAppState(window.localStorage, sampleData);
+let appState = normalizeBatchIdentifiers(loadedAppState);
+if (appState !== loadedAppState) saveAppState(appState, window.localStorage);
+
+const elements = {
+  inboundForm: document.querySelector('#inbound-form'),
+  outboundForm: document.querySelector('#outbound-form'),
+  materialSearch: document.querySelector('#material-search'),
+  materialOptions: document.querySelector('#material-options'),
+  openMaterialDialog: document.querySelector('#open-material-dialog'),
+  openMaterialsDialog: document.querySelector('#open-materials-dialog'),
+  materialDialog: document.querySelector('#material-dialog'),
+  materialForm: document.querySelector('#material-form'),
+  materialDialogTitle: document.querySelector('#material-dialog-title'),
+  materialSubmitButton: document.querySelector('#material-submit-button'),
+  materialsDialog: document.querySelector('#materials-dialog'),
+  materialsManagementSearch: document.querySelector('#materials-management-search'),
+  materialsRows: document.querySelector('#materials-rows'),
+  batchDialog: document.querySelector('#batch-dialog'),
+  batchForm: document.querySelector('#batch-form'),
+  transactionDialog: document.querySelector('#transaction-dialog'),
+  transactionForm: document.querySelector('#transaction-form'),
+  transactionContext: document.querySelector('#transaction-context'),
+  receiptDate: document.querySelector('#receipt-date'),
+  outboundDate: document.querySelector('#outbound-date'),
+  outboundBatchSearch: document.querySelector('#outbound-batch-search'),
+  outboundOptions: document.querySelector('#outbound-options'),
+  outboundHint: document.querySelector('#outbound-hint'),
+  feedback: document.querySelector('#feedback'),
+  batchRows: document.querySelector('#batch-rows'),
+  aggregateRows: document.querySelector('#aggregate-rows'),
+  batchSearch: document.querySelector('#batch-search'),
+  searchResultsCount: document.querySelector('#search-results-count'),
+  transactionRows: document.querySelector('#transaction-rows'),
+  summaryMaterials: document.querySelector('#summary-materials'),
+  summaryBatches: document.querySelector('#summary-batches'),
+  summaryStock: document.querySelector('#summary-stock'),
+};
+
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function createId(prefix) {
+  const suffix = globalThis.crypto?.randomUUID?.()
+    ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return `${prefix}-${suffix}`;
+}
+
+function showFeedback(message, kind = 'success') {
+  elements.feedback.textContent = message;
+  elements.feedback.dataset.kind = kind;
+}
+
+function syncBatchDateMinimums(form, changedField = null) {
+  const fieldsToSync = changedField ? [changedField] : ['receiptDate', 'testRequestDate'];
+  for (const fieldName of fieldsToSync) {
+    const source = form.elements.namedItem(fieldName);
+    const update = getLinkedDateMinimumUpdate(fieldName, source?.value);
+    if (!update) continue;
+    const target = form.elements.namedItem(update.targetName);
+    if (target.min !== update.min) target.min = update.min;
+  }
+}
+
+function batchDateIssue(form) {
+  const receiptDate = form.elements.namedItem('receiptDate').value;
+  const expiryDate = form.elements.namedItem('expiryDate').value;
+  if (receiptDate && expiryDate && expiryDate < receiptDate) return 'expiry-before-receipt';
+
+  const testRequestDate = form.elements.namedItem('testRequestDate').value;
+  const resultNotifiedDate = form.elements.namedItem('resultNotifiedDate').value;
+  if (testRequestDate && resultNotifiedDate && resultNotifiedDate < testRequestDate) {
+    return 'result-before-request';
+  }
+  return null;
+}
+
+function batchDateMessage(reason) {
+  const messages = {
+    'expiry-before-receipt': '유효기간은 입고일과 같거나 이후 날짜로 입력하세요.',
+    'result-before-request': '결과 통보일은 시험 의뢰일과 같거나 이후 날짜로 입력하세요.',
+  };
+  return messages[reason] ?? '날짜를 확인해 주세요.';
+}
+
+function batchErrorMessage(error, fallback) {
+  const reason = error instanceof Error ? error.message : '';
+  if (reason === 'expiry-before-receipt' || reason === 'result-before-request') {
+    return batchDateMessage(reason);
+  }
+  if (reason === 'Date must use YYYY-MM-DD format.') return '날짜의 연도는 네 자리로 입력하세요.';
+  if (reason === 'Date must be a real calendar date.') return '실제 날짜를 입력하세요.';
+  return reason || fallback;
+}
+
+function handleBatchDateInput(event) {
+  const form = event.currentTarget;
+  syncBatchDateMinimums(form, event.target.name);
+  const issue = batchDateIssue(form);
+  if (issue) {
+    showFeedback(batchDateMessage(issue), 'error');
+    return;
+  }
+  if ([batchDateMessage('expiry-before-receipt'), batchDateMessage('result-before-request')]
+    .includes(elements.feedback.textContent)) {
+    elements.feedback.textContent = '';
+    elements.feedback.dataset.kind = 'success';
+  }
+}
+
+function handleIdentifierInput(event) {
+  const input = event.currentTarget;
+  const selectionStart = input.selectionStart;
+  const selectionEnd = input.selectionEnd;
+  const normalizedValue = uppercaseEnglishLetters(input.value);
+  if (normalizedValue === input.value) return;
+  input.value = normalizedValue;
+  if (selectionStart !== null && selectionEnd !== null) {
+    input.setSelectionRange(selectionStart, selectionEnd);
+  }
+}
+
+function showOutboundHint() {
+  const eligibleCount = appState.batches.filter((batch) => buildBatchViewModel(
+    batch, appState.materials, appState.batches, appState.transactions,
+  ).canIssue).length;
+
+  elements.outboundHint.textContent = eligibleCount
+    ? `출고 가능한 입고·시험 건 ${eligibleCount}개`
+    : '현재 출고 가능한 입고·시험 건이 없습니다.';
+}
+
+function createCell(row, value, className = '') {
+  const cell = document.createElement('td');
+  cell.textContent = value ?? '—';
+  if (className) cell.className = className;
+  row.append(cell);
+}
+
+function materialLabel(material) {
+  return `${material.name} · ${material.manufacturer}`;
+}
+
+function resolveMaterial(value) {
+  const query = String(value ?? '').trim().toLocaleLowerCase();
+  const exactLabels = appState.materials.filter((material) => materialLabel(material).toLocaleLowerCase() === query);
+  if (exactLabels.length === 1) return exactLabels[0];
+  const exactNames = appState.materials.filter((material) => material.name.toLocaleLowerCase() === query);
+  return exactNames.length === 1 ? exactNames[0] : null;
+}
+
+function renderMaterialOptions() {
+  elements.materialOptions.replaceChildren();
+  for (const material of appState.materials) {
+    const option = document.createElement('option');
+    option.value = materialLabel(material);
+    elements.materialOptions.append(option);
+  }
+}
+
+function renderMaterialManagementRows(query = '') {
+  const normalizedQuery = String(query ?? '').trim().toLocaleLowerCase();
+  const matches = appState.materials.filter((material) => [material.name, material.manufacturer]
+    .some((value) => value.toLocaleLowerCase().includes(normalizedQuery)));
+  const fragment = document.createDocumentFragment();
+
+  for (const material of matches) {
+    const row = document.createElement('tr');
+    createCell(row, material.name);
+    createCell(row, material.manufacturer);
+    const actionCell = document.createElement('td');
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'button button-secondary button-small';
+    editButton.dataset.action = 'edit-material';
+    editButton.dataset.materialId = material.id;
+    editButton.textContent = '수정';
+    actionCell.append(editButton);
+    row.append(actionCell);
+    fragment.append(row);
+  }
+
+  if (matches.length === 0) {
+    appendEmptyRow(elements.materialsRows, 3, '검색 결과가 없습니다.');
+    return;
+  }
+  elements.materialsRows.replaceChildren(fragment);
+}
+
+function currentEligibleBatchViews() {
+  return appState.batches.map((batch) => buildBatchViewModel(
+    batch, appState.materials, appState.batches, appState.transactions,
+  )).filter((view) => view.canIssue);
+}
+
+function renderOutboundOptions() {
+  elements.outboundOptions.replaceChildren();
+  for (const view of currentEligibleBatchViews()) {
+    const option = document.createElement('option');
+    option.value = buildOutboundChoiceLabel(view);
+    elements.outboundOptions.append(option);
+  }
+}
+
+function appendEmptyRow(container, colspan, message) {
+  const row = document.createElement('tr');
+  const cell = document.createElement('td');
+  cell.colSpan = colspan;
+  cell.className = 'empty-row';
+  cell.textContent = message;
+  row.append(cell);
+  container.replaceChildren(row);
+}
+
+function currentBatchViews() {
+  return searchBatches(elements.batchSearch.value, appState.materials, appState.batches)
+    .map((batch) => buildBatchViewModel(batch, appState.materials, appState.batches, appState.transactions));
+}
+
+function renderBatchRows() {
+  const views = currentBatchViews();
+  const fragment = document.createDocumentFragment();
+  elements.searchResultsCount.textContent = `검색 결과 ${views.length}건`;
+
+  if (views.length === 0) {
+    appendEmptyRow(elements.batchRows, 13, '검색 조건에 맞는 입고·시험 건이 없습니다.');
+    return views;
+  }
+
+  for (const view of views) {
+    const { batch, material, balance, expiry, canIssue } = view;
+    const row = document.createElement('tr');
+    createCell(row, material?.name ?? '알 수 없는 원료');
+    createCell(row, material?.manufacturer ?? '—');
+    createCell(row, batch.lotNumber);
+    createCell(row, batch.testNumber);
+    createCell(row, batch.receiptDate);
+    createCell(row, batch.testRequestDate);
+    createCell(row, batch.resultNotifiedDate);
+    const statusCell = document.createElement('td');
+    const statusSelect = document.createElement('select');
+    statusSelect.className = 'inline-status-select';
+    statusSelect.dataset.batchId = batch.id;
+    statusSelect.setAttribute('aria-label', `${batch.testNumber} 시험 상태`);
+    for (const value of ['의뢰 전', '진행 중', '적합', '부적합']) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = value;
+      option.selected = value === batch.testStatus;
+      statusSelect.append(option);
+    }
+    statusCell.append(statusSelect);
+    row.append(statusCell);
+    createCell(row, batch.expiryDate);
+
+    const warningText = expiry.state === 'expired'
+      ? '만료'
+      : expiry.state === 'imminent'
+        ? `임박 · ${expiry.daysRemaining}일`
+        : '정상';
+    const warningCell = document.createElement('td');
+    const warning = document.createElement('span');
+    warning.className = `warning-label warning-${expiry.state}`;
+    warning.textContent = warningText;
+    warningCell.append(warning);
+    row.append(warningCell);
+    createCell(row, String(balance), 'numeric');
+
+    const availability = expiry.state === 'expired'
+      ? '만료로 출고 차단'
+      : batch.testStatus !== '적합'
+        ? '시험 적합 전 출고 차단'
+        : balance <= 0
+          ? '재고 없음'
+          : canIssue ? '출고 가능' : '출고 불가';
+    createCell(row, availability);
+    const actions = document.createElement('td');
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'button button-secondary button-small';
+    editButton.dataset.action = 'edit-batch';
+    editButton.dataset.batchId = batch.id;
+    editButton.textContent = '상세 수정';
+    actions.append(editButton);
+    row.append(actions);
+    fragment.append(row);
+  }
+
+  elements.batchRows.replaceChildren(fragment);
+  return views;
+}
+
+function renderAggregateRows(views) {
+  const groups = new Map();
+  for (const view of views) {
+    const { batch, material, lotBalance } = view;
+    const key = `${batch.materialId}::${batch.lotNumber}`;
+    if (!groups.has(key)) groups.set(key, { batch, material, lotBalance });
+  }
+
+  const fragment = document.createDocumentFragment();
+  for (const group of groups.values()) {
+    const row = document.createElement('tr');
+    createCell(row, group.material?.name ?? '알 수 없는 원료');
+    createCell(row, group.material?.manufacturer ?? '—');
+    createCell(row, group.batch.lotNumber);
+    createCell(row, String(group.lotBalance), 'numeric');
+    fragment.append(row);
+  }
+
+  if (groups.size === 0) {
+    appendEmptyRow(elements.aggregateRows, 4, '표시할 로트 합계가 없습니다.');
+    return;
+  }
+  elements.aggregateRows.replaceChildren(fragment);
+}
+
+function renderTransactionRows() {
+  const materialById = new Map(appState.materials.map((material) => [material.id, material]));
+  const batchById = new Map(appState.batches.map((batch) => [batch.id, batch]));
+  const fragment = document.createDocumentFragment();
+  const sorted = sortTransactionsForDisplay(appState.transactions);
+
+  for (const transaction of sorted) {
+    const batch = batchById.get(transaction.batchId);
+    const material = batch ? materialById.get(batch.materialId) : null;
+    const row = document.createElement('tr');
+    createCell(row, transaction.date);
+    createCell(row, transaction.type === 'inbound' ? '입고' : '출고');
+    createCell(row, material?.name ?? '알 수 없는 원료');
+    createCell(row, batch?.lotNumber ?? '—');
+    createCell(row, batch?.testNumber ?? '—');
+    createCell(row, `${transaction.type === 'inbound' ? '+' : '−'}${transaction.quantity}`, 'numeric');
+    const actions = document.createElement('td');
+    const buttonGroup = document.createElement('div');
+    buttonGroup.className = 'row-actions';
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'button button-secondary button-small';
+    editButton.dataset.action = 'edit-transaction';
+    editButton.dataset.transactionId = transaction.id;
+    editButton.textContent = '수정';
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'button button-danger button-small';
+    deleteButton.dataset.action = 'delete-transaction';
+    deleteButton.dataset.transactionId = transaction.id;
+    deleteButton.textContent = '삭제';
+    buttonGroup.append(editButton, deleteButton);
+    actions.append(buttonGroup);
+    row.append(actions);
+    fragment.append(row);
+  }
+
+  if (sorted.length === 0) {
+    appendEmptyRow(elements.transactionRows, 7, '등록된 입출고 내역이 없습니다.');
+    return;
+  }
+  elements.transactionRows.replaceChildren(fragment);
+}
+
+function render() {
+  const totalStock = appState.batches.reduce(
+    (total, batch) => total + calculateBatchBalance(batch.id, appState.transactions),
+    0,
+  );
+  elements.summaryMaterials.textContent = String(appState.materials.length);
+  elements.summaryBatches.textContent = String(appState.batches.length);
+  elements.summaryStock.textContent = `${totalStock}개`;
+  renderMaterialOptions();
+  renderMaterialManagementRows(elements.materialsManagementSearch.value);
+  renderOutboundOptions();
+  const visibleViews = renderBatchRows();
+  renderAggregateRows(visibleViews);
+  renderTransactionRows();
+  showOutboundHint();
+}
+
+function resetInboundForm() {
+  elements.inboundForm.reset();
+  elements.receiptDate.value = localDateString();
+  syncBatchDateMinimums(elements.inboundForm);
+}
+
+function handleInboundSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(elements.inboundForm);
+  const material = resolveMaterial(formData.get('materialChoice'));
+  if (!material) {
+    showFeedback('원료 목록에서 선택하거나 새 원료로 등록하세요.', 'error');
+    return;
+  }
+  const batch = {
+    id: createId('batch'),
+    materialId: material.id,
+    lotNumber: String(formData.get('lotNumber')).trim(),
+    testNumber: String(formData.get('testNumber')).trim(),
+    receiptDate: String(formData.get('receiptDate')),
+    testRequestDate: String(formData.get('testRequestDate') || '') || null,
+    resultNotifiedDate: String(formData.get('resultNotifiedDate') || '') || null,
+    expiryDate: String(formData.get('expiryDate')),
+    testStatus: String(formData.get('testStatus')),
+  };
+  const quantity = Number(formData.get('quantity'));
+
+  try {
+    appState = recordInboundReceipt(appState, batch, quantity, createId('transaction'));
+    saveAppState(appState, window.localStorage);
+    render();
+    resetInboundForm();
+    showFeedback(`${batch.testNumber} 입고·시험 건을 등록했습니다.`);
+  } catch (error) {
+    showFeedback(batchErrorMessage(error, '입고를 등록하지 못했습니다.'), 'error');
+  }
+}
+
+function outboundMessage(reason) {
+  const messages = {
+    'batch-not-found': '선택한 입고·시험 건을 찾을 수 없습니다.',
+    'invalid-date': '날짜의 연도는 네 자리로 입력하고 올바른 날짜인지 확인하세요.',
+    'test-status': '시험 상태가 적합인 건만 출고할 수 있습니다.',
+    expired: '유효기간이 지난 건은 출고할 수 없습니다.',
+    'invalid-quantity': '출고 수량은 1 이상의 정수로 입력하세요.',
+    'insufficient-stock': '출고 수량이 선택한 건의 잔여 재고보다 많습니다.',
+  };
+  return messages[reason] ?? '출고를 등록하지 못했습니다.';
+}
+
+function handleOutboundSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(elements.outboundForm);
+  const batchId = resolveOutboundChoice(
+    String(formData.get('batchChoice') ?? ''),
+    currentEligibleBatchViews(),
+  );
+  if (!batchId) {
+    showFeedback('검색 결과 목록에서 출고할 입고·시험 건을 선택하세요.', 'error');
+    return;
+  }
+  const result = recordOutbound(
+    appState,
+    batchId,
+    Number(formData.get('quantity')),
+    createId('transaction'),
+    String(formData.get('date')),
+  );
+
+  if (!result.ok) {
+    showFeedback(outboundMessage(result.reason), 'error');
+    return;
+  }
+
+  appState = result.state;
+  saveAppState(appState, window.localStorage);
+  render();
+  elements.outboundForm.reset();
+  elements.outboundDate.value = localDateString();
+  showFeedback('선택한 입고·시험 건에서 출고했습니다.');
+}
+
+function openMaterialAddDialog() {
+  elements.materialForm.reset();
+  elements.materialForm.elements.namedItem('materialId').value = '';
+  elements.materialDialogTitle.textContent = '새 원료 추가';
+  elements.materialSubmitButton.textContent = '원료 추가';
+  elements.materialDialog.showModal();
+}
+
+function openMaterialsDialog() {
+  elements.materialsManagementSearch.value = '';
+  renderMaterialManagementRows('');
+  elements.materialsDialog.showModal();
+}
+
+function openMaterialEditor(materialId) {
+  const material = appState.materials.find((item) => item.id === materialId);
+  if (!material) return;
+
+  const wasSelected = resolveMaterial(elements.materialSearch.value)?.id === materialId;
+  const form = elements.materialForm.elements;
+  form.namedItem('materialId').value = material.id;
+  form.namedItem('name').value = material.name;
+  form.namedItem('manufacturer').value = material.manufacturer;
+  elements.materialDialogTitle.textContent = '원료 정보 수정';
+  elements.materialSubmitButton.textContent = '변경 저장';
+  elements.materialsDialog.close();
+  elements.materialDialog.showModal();
+  elements.materialForm.dataset.wasSelected = String(wasSelected);
+}
+
+function handleMaterialSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(elements.materialForm);
+  const materialId = String(formData.get('materialId') || '');
+  const wasSelected = elements.materialForm.dataset.wasSelected === 'true';
+  const changes = {
+    name: String(formData.get('name')),
+    manufacturer: String(formData.get('manufacturer')),
+  };
+
+  try {
+    if (materialId) {
+      appState = updateMaterial(appState, materialId, changes);
+    } else {
+      appState = registerMaterial(appState, { id: createId('material'), ...changes });
+    }
+    const savedMaterial = appState.materials.find((material) => material.id === materialId)
+      ?? appState.materials.at(-1);
+    saveAppState(appState, window.localStorage);
+    render();
+    elements.materialForm.reset();
+    delete elements.materialForm.dataset.wasSelected;
+    elements.materialDialog.close();
+    if (!materialId || wasSelected) elements.materialSearch.value = materialLabel(savedMaterial);
+    showFeedback(materialId ? '원료 정보를 변경했습니다.' : `${savedMaterial.name} 원료를 목록에 추가했습니다.`);
+  } catch (error) {
+    showFeedback(error instanceof Error ? error.message : '원료 정보를 저장하지 못했습니다.', 'error');
+  }
+}
+
+function handleMaterialAction(event) {
+  const button = event.target.closest('button[data-action="edit-material"]');
+  if (button) openMaterialEditor(button.dataset.materialId);
+}
+
+function handleBatchStatusChange(event) {
+  const select = event.target.closest('select[data-batch-id]');
+  if (!select) return;
+  try {
+    appState = updateBatch(appState, select.dataset.batchId, { testStatus: select.value });
+    saveAppState(appState, window.localStorage);
+    render();
+    showFeedback('시험 상태를 변경했습니다. 출고 상태는 기준에 따라 다시 계산했습니다.');
+  } catch (error) {
+    render();
+    showFeedback(error instanceof Error ? error.message : '시험 상태를 변경하지 못했습니다.', 'error');
+  }
+}
+
+function openBatchEditor(batchId) {
+  const batch = appState.batches.find((item) => item.id === batchId);
+  if (!batch) return;
+  const form = elements.batchForm.elements;
+  form.namedItem('batchId').value = batch.id;
+  form.namedItem('materialChoice').value = materialLabel(
+    appState.materials.find((material) => material.id === batch.materialId) ?? { name: '', manufacturer: '' },
+  );
+  for (const field of ['lotNumber', 'testNumber', 'receiptDate', 'testRequestDate', 'resultNotifiedDate', 'expiryDate', 'testStatus']) {
+    form.namedItem(field).value = batch[field] ?? '';
+  }
+  syncBatchDateMinimums(elements.batchForm);
+  elements.batchDialog.showModal();
+}
+
+function handleBatchSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(elements.batchForm);
+  const material = resolveMaterial(formData.get('materialChoice'));
+  if (!material) {
+    showFeedback('원료 목록에서 선택하거나 새 원료로 등록하세요.', 'error');
+    return;
+  }
+  const changes = {
+    materialId: material.id,
+    lotNumber: String(formData.get('lotNumber')),
+    testNumber: String(formData.get('testNumber')),
+    receiptDate: String(formData.get('receiptDate')),
+    testRequestDate: String(formData.get('testRequestDate') || ''),
+    resultNotifiedDate: String(formData.get('resultNotifiedDate') || ''),
+    expiryDate: String(formData.get('expiryDate')),
+    testStatus: String(formData.get('testStatus')),
+  };
+  try {
+    appState = updateBatch(appState, String(formData.get('batchId')), changes);
+    saveAppState(appState, window.localStorage);
+    render();
+    elements.batchDialog.close();
+    showFeedback('입고·시험 건 정보를 변경했습니다. 출고 상태와 재고 합계를 다시 계산했습니다.');
+  } catch (error) {
+    showFeedback(batchErrorMessage(error, '입고·시험 건을 변경하지 못했습니다.'), 'error');
+  }
+}
+
+function openTransactionEditor(transactionId) {
+  const transaction = appState.transactions.find((item) => item.id === transactionId);
+  if (!transaction) return;
+  const batch = appState.batches.find((item) => item.id === transaction.batchId);
+  const material = appState.materials.find((item) => item.id === batch?.materialId);
+  elements.transactionForm.elements.namedItem('transactionId').value = transaction.id;
+  elements.transactionForm.elements.namedItem('date').value = transaction.date;
+  elements.transactionForm.elements.namedItem('quantity').value = String(transaction.quantity);
+  elements.transactionContext.textContent = `${transaction.type === 'inbound' ? '입고' : '출고'} · ${material?.name ?? '원료'} · ${batch?.lotNumber ?? '로트'} · ${batch?.testNumber ?? '시험번호'}`;
+  elements.transactionDialog.showModal();
+}
+
+function handleTransactionSubmit(event) {
+  event.preventDefault();
+  const formData = new FormData(elements.transactionForm);
+  const result = updateTransaction(appState, String(formData.get('transactionId')), {
+    date: String(formData.get('date')),
+    quantity: Number(formData.get('quantity')),
+  });
+  if (!result.ok) {
+    const messages = {
+      'transaction-not-found': '거래 내역을 찾을 수 없습니다.',
+      'invalid-quantity': '수량은 1 이상의 정수로 입력하세요.',
+      'invalid-date': '날짜의 연도는 네 자리로 입력하고 올바른 날짜인지 확인하세요.',
+      'negative-stock': '이 변경으로 재고가 음수가 되어 저장하지 않았습니다.',
+    };
+    showFeedback(messages[result.reason] ?? '거래 내역을 변경하지 못했습니다.', 'error');
+    return;
+  }
+  appState = result.state;
+  saveAppState(appState, window.localStorage);
+  render();
+  elements.transactionDialog.close();
+  showFeedback('입출고 내역을 변경하고 재고를 다시 계산했습니다.');
+}
+
+function handleTransactionAction(event) {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const { action, transactionId } = button.dataset;
+  if (action === 'edit-transaction') {
+    openTransactionEditor(transactionId);
+    return;
+  }
+  if (action !== 'delete-transaction') return;
+
+  const transaction = appState.transactions.find((item) => item.id === transactionId);
+  const label = transaction?.type === 'inbound' ? '입고' : '출고';
+  if (!window.confirm(`이 ${label} 내역을 삭제할까요? 연결된 재고를 다시 계산합니다.`)) return;
+  const result = deleteTransaction(appState, transactionId);
+  if (!result.ok) {
+    showFeedback(result.reason === 'negative-stock'
+      ? '이 입고를 삭제하면 재고가 음수가 되어 삭제하지 않았습니다.'
+      : '거래 내역을 찾을 수 없습니다.', 'error');
+    return;
+  }
+  appState = result.state;
+  saveAppState(appState, window.localStorage);
+  render();
+  showFeedback(`${label} 내역을 삭제하고 재고를 다시 계산했습니다.`);
+}
+
+function handleBatchAction(event) {
+  const button = event.target.closest('button[data-action="edit-batch"]');
+  if (button) openBatchEditor(button.dataset.batchId);
+}
+
+for (const closeButton of document.querySelectorAll('[data-close-dialog]')) {
+  closeButton.addEventListener('click', () => closeButton.closest('dialog').close());
+}
+
+for (const form of [elements.inboundForm, elements.batchForm]) {
+  for (const fieldName of ['lotNumber', 'testNumber']) {
+    form.elements.namedItem(fieldName).addEventListener('input', handleIdentifierInput);
+  }
+}
+
+elements.openMaterialDialog.addEventListener('click', openMaterialAddDialog);
+elements.openMaterialsDialog.addEventListener('click', openMaterialsDialog);
+elements.materialsManagementSearch.addEventListener('input', () => {
+  renderMaterialManagementRows(elements.materialsManagementSearch.value);
+});
+elements.materialsRows.addEventListener('click', handleMaterialAction);
+elements.materialForm.addEventListener('submit', handleMaterialSubmit);
+elements.batchForm.addEventListener('submit', handleBatchSubmit);
+elements.batchRows.addEventListener('change', handleBatchStatusChange);
+elements.batchRows.addEventListener('click', handleBatchAction);
+elements.transactionForm.addEventListener('submit', handleTransactionSubmit);
+elements.transactionRows.addEventListener('click', handleTransactionAction);
+elements.inboundForm.addEventListener('input', handleBatchDateInput);
+elements.inboundForm.addEventListener('change', handleBatchDateInput);
+elements.batchForm.addEventListener('input', handleBatchDateInput);
+elements.batchForm.addEventListener('change', handleBatchDateInput);
+syncBatchDateMinimums(elements.batchForm);
+
+elements.batchSearch.addEventListener('input', () => {
+  const visibleViews = renderBatchRows();
+  renderAggregateRows(visibleViews);
+});
+
+const today = localDateString();
+elements.receiptDate.value = today;
+elements.outboundDate.value = today;
+syncBatchDateMinimums(elements.inboundForm);
+elements.inboundForm.addEventListener('submit', handleInboundSubmit);
+elements.outboundForm.addEventListener('submit', handleOutboundSubmit);
+render();
