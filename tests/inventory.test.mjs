@@ -75,6 +75,10 @@ test('searches seeded app data by the displayed material, lot, and test identifi
     ['batch-001', 'batch-002'],
   );
   assert.deepEqual(
+    inventory.searchBatches('QC-101', seeded.materials, seeded.batches).map((batch) => batch.id),
+    ['batch-001'],
+  );
+  assert.deepEqual(
     inventory.searchBatches('QC-148', seeded.materials, seeded.batches).map((batch) => batch.id),
     ['batch-002'],
   );
@@ -119,7 +123,7 @@ test('rejects zero, negative, fractional, and over-balance outbound quantities',
 test('seeds ten materials and realistic separate receipt/test batches with expiry examples', () => {
   assert.equal(typeof sampleData.createSampleData, 'function', 'createSampleData must be exported');
   requireFunction('getExpiryState');
-  const today = new Date(2026, 10, 2);
+  const today = new Date(2026, 10, 4);
   const seeded = sampleData.createSampleData(today);
 
   assert.equal(seeded.materials.length, 10);
@@ -138,6 +142,11 @@ test('seeds ten materials and realistic separate receipt/test batches with expir
 
   const expiryStates = new Set(seeded.batches.map((batch) => inventory.getExpiryState(batch.expiryDate, today).state));
   for (const state of ['expired', 'imminent', 'normal']) assert.ok(expiryStates.has(state));
+
+  const betaBatch = seeded.batches.find((batch) => batch.id === 'batch-003');
+  assert.equal(betaBatch.expiryDate, '2026-11-03');
+  assert.deepEqual(inventory.getExpiryState(betaBatch.expiryDate, today), { state: 'expired', daysRemaining: -1 });
+  assert.deepEqual(inventory.validateOutbound(betaBatch, 100, 1), { ok: false, reason: 'expired' });
 });
 
 test('records a new inbound receipt/test batch without merging a same-material/same-lot batch', () => {
