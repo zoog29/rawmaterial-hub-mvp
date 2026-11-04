@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildOutboundChoiceLabel, resolveOutboundChoice } from '../src/outbound-choices.mjs';
+import * as choiceHelpers from '../src/outbound-choices.mjs';
 
 const eligibleViews = [
   {
@@ -33,4 +34,14 @@ test('refuses an ambiguous choice if multiple eligible batches share the same la
   const duplicates = [eligibleViews[0], { ...eligibleViews[0], batch: { ...eligibleViews[0].batch, id: 'b3' } }];
   const label = buildOutboundChoiceLabel(eligibleViews[0]);
   assert.equal(resolveOutboundChoice(label, duplicates), null);
+});
+
+test('filters suggestion labels by partial text without case sensitivity', () => {
+  assert.equal(typeof choiceHelpers.filterChoiceLabels, 'function');
+  const labels = eligibleViews.map(buildOutboundChoiceLabel);
+
+  assert.deepEqual(choiceHelpers.filterChoiceLabels(labels, 'lot-a1'), labels);
+  assert.deepEqual(choiceHelpers.filterChoiceLabels(labels, 'qc-148'), [labels[1]]);
+  assert.deepEqual(choiceHelpers.filterChoiceLabels(labels, '  '), labels);
+  assert.deepEqual(choiceHelpers.filterChoiceLabels(labels, 'no-match'), []);
 });

@@ -34,10 +34,17 @@
           </div>
           <p class="help-text">같은 원료·로트라도 새 입고와 시험번호는 별도 건으로 등록합니다.</p>
           <form id="inbound-form" class="entry-form">
-            <label>원료 검색·선택
-              <input name="materialChoice" id="material-search" list="material-options" autocomplete="off" required placeholder="원료명 또는 제조사 입력">
-              <datalist id="material-options"></datalist>
-            </label>
+            <div class="suggestion-control">
+              <label for="material-search">원료 검색·선택</label>
+              <div class="suggestion-field" id="material-suggestion-field">
+                <input name="materialChoice" id="material-search" autocomplete="off" required placeholder="원료명 또는 제조사 입력" aria-autocomplete="list" aria-controls="material-suggestions" aria-expanded="false">
+                <div class="suggestion-menu" id="material-suggestion-menu" hidden>
+                  <div class="suggestion-options" id="material-suggestions" role="listbox" aria-label="원료 선택 목록"></div>
+                  <div class="suggestion-resize-hint" aria-hidden="true">오른쪽 아래 모서리를 끌어 크기 조절</div>
+                </div>
+              </div>
+            </div>
+            <datalist id="material-options"></datalist>
             <div class="material-actions">
               <button type="button" id="open-material-dialog" class="button button-secondary">+ 새 원료 추가</button>
               <button type="button" id="open-materials-dialog" class="button button-secondary">원료 목록 수정</button>
@@ -93,10 +100,16 @@
           </div>
           <p class="help-text">원료명·로트·시험번호를 입력해 검색하거나 제안 목록에서 고르세요. 시험 적합·유효기간 이내인 건만 표시됩니다.</p>
           <form id="outbound-form" class="entry-form">
-            <label>출고할 입고·시험 건 검색·선택
-              <input type="search" name="batchChoice" id="outbound-batch-search" list="outbound-options" autocomplete="off" required placeholder="원료명, 로트번호, 시험번호로 검색">
-              <datalist id="outbound-options"></datalist>
-            </label>
+            <div class="suggestion-control">
+              <label for="outbound-batch-search">출고할 입고·시험 건 검색·선택</label>
+              <div class="suggestion-field" id="outbound-suggestion-field">
+                <input type="search" name="batchChoice" id="outbound-batch-search" autocomplete="off" required placeholder="원료명, 로트번호, 시험번호로 검색" aria-autocomplete="list" aria-controls="outbound-suggestions" aria-expanded="false">
+                <div class="suggestion-menu" id="outbound-suggestion-menu" hidden>
+                  <div class="suggestion-options" id="outbound-suggestions" role="listbox" aria-label="출고 가능 입고·시험 건"></div>
+                  <div class="suggestion-resize-hint" aria-hidden="true">오른쪽 아래 모서리를 끌어 크기 조절</div>
+                </div>
+              </div>
+            </div>
             <div class="field-row">
               <label>출고일
                 <input type="date" max="9999-12-31" name="date" id="outbound-date" required>

@@ -13,7 +13,7 @@ import {
   updateTransaction,
 } from './inventory.mjs';
 import { createSampleData } from './sample-data.mjs';
-import { buildOutboundChoiceLabel, resolveOutboundChoice } from './outbound-choices.mjs';
+import { buildOutboundChoiceLabel, filterChoiceLabels, resolveOutboundChoice } from './outbound-choices.mjs';
 import { getLinkedDateMinimumUpdate } from './date-inputs.mjs';
 import { uppercaseEnglishLetters } from './identifier-inputs.mjs';
 import { loadAppState, saveAppState } from './storage.mjs';
@@ -27,6 +27,9 @@ const elements = {
   inboundForm: document.querySelector('#inbound-form'),
   outboundForm: document.querySelector('#outbound-form'),
   materialSearch: document.querySelector('#material-search'),
+  materialSuggestionField: document.querySelector('#material-suggestion-field'),
+  materialSuggestionMenu: document.querySelector('#material-suggestion-menu'),
+  materialSuggestions: document.querySelector('#material-suggestions'),
   materialOptions: document.querySelector('#material-options'),
   openMaterialDialog: document.querySelector('#open-material-dialog'),
   openMaterialsDialog: document.querySelector('#open-materials-dialog'),
@@ -45,7 +48,9 @@ const elements = {
   receiptDate: document.querySelector('#receipt-date'),
   outboundDate: document.querySelector('#outbound-date'),
   outboundBatchSearch: document.querySelector('#outbound-batch-search'),
-  outboundOptions: document.querySelector('#outbound-options'),
+  outboundSuggestionField: document.querySelector('#outbound-suggestion-field'),
+  outboundSuggestionMenu: document.querySelector('#outbound-suggestion-menu'),
+  outboundSuggestions: document.querySelector('#outbound-suggestions'),
   outboundHint: document.querySelector('#outbound-hint'),
   feedback: document.querySelector('#feedback'),
   batchRows: document.querySelector('#batch-rows'),
@@ -174,6 +179,153 @@ function resolveMaterial(value) {
   return exactNames.length === 1 ? exactNames[0] : null;
 }
 
+function createSuggestionPicker({ field, input, menu, optionsList, getOptions }) {
+  let isOpen = false;
+  let activeIndex = -1;
+  let matches = [];
+  let pointerDownInsideMenu = false;
+
+  function close() {
+    isOpen = false;
+    activeIndex = -1;
+    menu.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function positionMenu() {
+    const bounds = field.getBoundingClientRect();
+    const margin = 12;
+    const spaceRight = Math.max(160, window.innerWidth - bounds.left - margin);
+    const spaceLeft = Math.max(160, bounds.right - margin);
+    const alignRight = spaceRight < 320 && spaceLeft > spaceRight;
+    const availableWidth = Math.min(560, alignRight ? spaceLeft : spaceRight);
+    menu.style.left = alignRight ? 'auto' : '0';
+    menu.style.right = alignRight ? '0' : 'auto';
+    menu.style.maxWidth = `${availableWidth}px`;
+    menu.style.minWidth = `${Math.min(240, availableWidth)}px`;
+
+    const spaceBelow = window.innerHeight - bounds.bottom - margin;
+    const spaceAbove = bounds.top - margin;
+    const placeAbove = spaceBelow < 170 && spaceAbove > spaceBelow;
+    const availableHeight = Math.min(360, Math.max(100, placeAbove ? spaceAbove : spaceBelow));
+    menu.style.top = placeAbove ? 'auto' : 'calc(100% + 4px)';
+    menu.style.bottom = placeAbove ? 'calc(100% + 4px)' : 'auto';
+    menu.style.maxHeight = `${availableHeight}px`;
+    menu.style.minHeight = `${Math.min(110, availableHeight)}px`;
+  }
+
+  function updateActiveOption() {
+    const options = [...optionsList.querySelectorAll('.suggestion-option')];
+    options.forEach((option, index) => {
+      const isActive = index === activeIndex;
+      option.classList.toggle('is-active', isActive);
+      option.setAttribute('aria-selected', String(isActive));
+    });
+    const activeOption = options[activeIndex];
+    if (activeOption) {
+      input.setAttribute('aria-activedescendant', activeOption.id);
+      activeOption.scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function selectChoice(value) {
+    input.value = value;
+    close();
+  }
+
+  function refresh() {
+    if (!isOpen) return;
+    matches = filterChoiceLabels(getOptions(), input.value);
+    activeIndex = -1;
+    optionsList.replaceChildren();
+
+    if (matches.length === 0) {
+      const emptyMessage = document.createElement('div');
+      emptyMessage.className = 'suggestion-empty';
+      emptyMessage.textContent = '검색 결과가 없습니다.';
+      optionsList.append(emptyMessage);
+    } else {
+      matches.forEach((choice, index) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'suggestion-option';
+        option.id = `${optionsList.id}-option-${index}`;
+        option.dataset.choice = choice;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.tabIndex = -1;
+        option.textContent = choice;
+        optionsList.append(option);
+      });
+    }
+
+    menu.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    positionMenu();
+  }
+
+  function open() {
+    isOpen = true;
+    refresh();
+  }
+
+  input.addEventListener('focus', open);
+  input.addEventListener('input', () => {
+    isOpen = true;
+    refresh();
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen) {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (!isOpen) open();
+      if (matches.length === 0) return;
+      event.preventDefault();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      activeIndex = activeIndex === -1
+        ? (direction === 1 ? 0 : matches.length - 1)
+        : (activeIndex + direction + matches.length) % matches.length;
+      updateActiveOption();
+      return;
+    }
+    if (event.key === 'Enter' && isOpen && activeIndex >= 0) {
+      event.preventDefault();
+      selectChoice(matches[activeIndex]);
+    }
+  });
+  input.addEventListener('blur', () => {
+    window.setTimeout(() => {
+      if (!pointerDownInsideMenu && !field.contains(document.activeElement)) close();
+    }, 0);
+  });
+  menu.addEventListener('pointerdown', (event) => {
+    const option = event.target.closest('.suggestion-option');
+    if (option) {
+      event.preventDefault();
+      selectChoice(option.dataset.choice);
+      return;
+    }
+    pointerDownInsideMenu = true;
+  });
+  window.addEventListener('pointerup', () => {
+    pointerDownInsideMenu = false;
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!field.contains(event.target)) close();
+  }, true);
+  window.addEventListener('resize', () => {
+    if (isOpen) positionMenu();
+  });
+
+  return { close, refresh };
+}
+
 function renderMaterialOptions() {
   elements.materialOptions.replaceChildren();
   for (const material of appState.materials) {
@@ -181,6 +333,7 @@ function renderMaterialOptions() {
     option.value = materialLabel(material);
     elements.materialOptions.append(option);
   }
+  materialSuggestionPicker.refresh();
 }
 
 function renderMaterialManagementRows(query = '') {
@@ -218,13 +371,24 @@ function currentEligibleBatchViews() {
   )).filter((view) => view.canIssue);
 }
 
+const materialSuggestionPicker = createSuggestionPicker({
+  field: elements.materialSuggestionField,
+  input: elements.materialSearch,
+  menu: elements.materialSuggestionMenu,
+  optionsList: elements.materialSuggestions,
+  getOptions: () => appState.materials.map(materialLabel),
+});
+
+const outboundSuggestionPicker = createSuggestionPicker({
+  field: elements.outboundSuggestionField,
+  input: elements.outboundBatchSearch,
+  menu: elements.outboundSuggestionMenu,
+  optionsList: elements.outboundSuggestions,
+  getOptions: () => currentEligibleBatchViews().map(buildOutboundChoiceLabel),
+});
+
 function renderOutboundOptions() {
-  elements.outboundOptions.replaceChildren();
-  for (const view of currentEligibleBatchViews()) {
-    const option = document.createElement('option');
-    option.value = buildOutboundChoiceLabel(view);
-    elements.outboundOptions.append(option);
-  }
+  outboundSuggestionPicker.refresh();
 }
 
 function appendEmptyRow(container, colspan, message) {
@@ -405,6 +569,7 @@ function resetInboundForm() {
   elements.inboundForm.reset();
   elements.receiptDate.value = localDateString();
   syncBatchDateMinimums(elements.inboundForm);
+  materialSuggestionPicker.close();
 }
 
 function handleInboundSubmit(event) {
@@ -480,6 +645,7 @@ function handleOutboundSubmit(event) {
   render();
   elements.outboundForm.reset();
   elements.outboundDate.value = localDateString();
+  outboundSuggestionPicker.close();
   showFeedback('선택한 입고·시험 건에서 출고했습니다.');
 }
 
