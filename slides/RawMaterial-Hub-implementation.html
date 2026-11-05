@@ -58,6 +58,9 @@
     .demo-card { padding: clamp(22px, 3vw, 38px); border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 6px; background: var(--canvas); }
     .demo-card .label { margin: 0 0 12px; color: var(--blue-dark); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
     .demo-card strong { display: block; margin-bottom: 8px; color: var(--navy); font-size: clamp(23px, 2.6vw, 32px); line-height: 1.3; }
+    .demo-card strong a { color: inherit; text-decoration: none; }
+    .demo-card strong a:hover { text-decoration: underline; }
+    .demo-card strong a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
     .demo-card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
     .cover-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--muted); font-size: 14px; font-weight: 600; }
     .cover-meta b { color: var(--navy); }
@@ -129,10 +132,10 @@
           <h1>원료의 입고부터<br><span>시험과 재고</span>까지</h1>
           <p class="lede">입고·시험 건별 기록을 한곳에서 찾고, 재고와 유효기간을 확인하는 브라우저 MVP입니다.</p>
         </div>
-        <aside class="demo-card" aria-label="데모 영상 자리">
+        <aside class="demo-card" aria-label="데모 영상 링크">
           <p class="label">DEMO VIDEO · 1–3 MIN</p>
-          <strong>데모 영상 링크</strong>
-          <p>영상 촬영 후 주소를 넣을 자리입니다.<br>수업 중 라이브 시연은 하지 않습니다.</p>
+          <strong><a href="https://www.youtube.com/watch?v=g420g_OcDFo" target="_blank" rel="noopener noreferrer">YouTube에서 데모 영상 보기 ↗</a></strong>
+          <p>핵심 기능이 실제로 동작하는 화면을 담은 시연 영상입니다.<br>링크는 새 창에서 열립니다.</p>
         </aside>
       </main>
       <div class="cover-meta"><span><b>이름</b> · Kim Wan Kyu</span><span><b>분반</b> · 01</span><span><b>데이터</b> · 가상 원료 10종</span></div>
