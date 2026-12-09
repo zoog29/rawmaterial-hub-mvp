@@ -111,6 +111,15 @@ tbody tr:last-child td { border-bottom: 0; }
 .status-label[data-status="진행 중"] { border-color: rgba(36, 92, 158, .35); color: var(--blue); }
 .empty-row { padding: 24px 12px; color: var(--muted); text-align: center; }
 footer { padding: 4px 0 12px; color: var(--muted); font-size: 12px; text-align: center; }
+.import-panel .panel-heading-wide { align-items: center; }
+.import-controls { display: grid; grid-template-columns: auto minmax(180px, 1fr) auto; align-items: center; gap: 12px; margin: 18px 0 12px; }
+.import-controls label { color: #344556; font-size: 13px; font-weight: 700; }
+.import-controls input[type="file"] { width: 100%; min-height: 42px; padding: 7px; border: 1px solid rgba(9,34,63,.24); border-radius: 4px; background: #fff; color: var(--navy); }
+.import-controls .button:disabled { cursor: not-allowed; opacity: .52; }
+.import-preview { min-height: 42px; padding: 12px 14px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.import-preview .import-success { margin: 0 0 10px; color: var(--khaki); font-weight: 700; }
+.import-preview-wrap { max-height: 260px; }
+.import-preview-table { min-width: 620px; font-size: 12px; }
 
 @media (max-width: 900px) {
   .app-shell { width: min(100% - 28px, 680px); padding-top: 24px; }
@@ -129,5 +138,6 @@ footer { padding: 4px 0 12px; color: var(--muted); font-size: 12px; text-align: 
   .panel-heading-wide { align-items: flex-start; flex-direction: column; }
   .panel-heading-wide .help-text { text-align: left; }
   .filter-toolbar { grid-template-columns: 1fr; gap: 8px; }
+  .import-controls { grid-template-columns: 1fr; align-items: stretch; }
   #search-results-count { white-space: normal; }
 }

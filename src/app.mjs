@@ -17,6 +17,7 @@ import { buildOutboundChoiceLabel, filterChoiceLabels, resolveOutboundChoice } f
 import { getLinkedDateMinimumUpdate } from './date-inputs.mjs';
 import { uppercaseEnglishLetters } from './identifier-inputs.mjs';
 import { loadAppState, saveAppState } from './storage.mjs';
+import { applyImportRows, parseSpreadsheetFile, validateImportRows } from './import-data.mjs';
 
 const sampleData = createSampleData();
 const loadedAppState = loadAppState(window.localStorage, sampleData);
@@ -58,6 +59,9 @@ const elements = {
   batchSearch: document.querySelector('#batch-search'),
   searchResultsCount: document.querySelector('#search-results-count'),
   transactionRows: document.querySelector('#transaction-rows'),
+  importFile: document.querySelector('#import-file'),
+  importPreview: document.querySelector('#import-preview'),
+  importSubmit: document.querySelector('#import-submit'),
   summaryMaterials: document.querySelector('#summary-materials'),
   summaryBatches: document.querySelector('#summary-batches'),
   summaryStock: document.querySelector('#summary-stock'),
@@ -565,6 +569,79 @@ function render() {
   showOutboundHint();
 }
 
+let pendingImportRows = null;
+
+function resetImportPreview(message = '파일을 선택하면 등록 전 미리보기와 검증 결과가 표시됩니다.') {
+  pendingImportRows = null;
+  elements.importSubmit.disabled = true;
+  elements.importPreview.textContent = message;
+}
+
+function renderImportPreview(rows) {
+  validateImportRows(appState, rows);
+  pendingImportRows = rows;
+  elements.importSubmit.disabled = false;
+  const summary = document.createElement('p');
+  summary.className = 'import-success';
+  summary.textContent = `검증 완료 · ${rows.length}개 행을 등록할 수 있습니다. 아래는 미리보기입니다.`;
+  const table = document.createElement('table');
+  table.className = 'import-preview-table';
+  const headers = ['원료명', '로트번호', '시험번호', '입고일', '입고 수량'];
+  const head = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+  for (const label of headers) {
+    const cell = document.createElement('th');
+    cell.textContent = label;
+    headerRow.append(cell);
+  }
+  head.append(headerRow);
+  const body = document.createElement('tbody');
+  for (const row of rows.slice(0, 5)) {
+    const tableRow = document.createElement('tr');
+    for (const key of headers) {
+      const cell = document.createElement('td');
+      cell.textContent = row[key] ?? '';
+      tableRow.append(cell);
+    }
+    body.append(tableRow);
+  }
+  table.append(head, body);
+  const container = document.createElement('div');
+  container.className = 'table-wrap import-preview-wrap';
+  container.append(table);
+  elements.importPreview.replaceChildren(summary, container);
+}
+
+async function handleImportFileChange() {
+  resetImportPreview('파일을 읽고 검증하는 중입니다…');
+  const file = elements.importFile.files?.[0];
+  if (!file) {
+    resetImportPreview();
+    return;
+  }
+  try {
+    const rows = await parseSpreadsheetFile(file);
+    renderImportPreview(rows);
+  } catch (error) {
+    resetImportPreview(error instanceof Error ? error.message : '파일을 읽지 못했습니다.');
+  }
+}
+
+function handleImportSubmit() {
+  if (!pendingImportRows) return;
+  try {
+    const { state, importedCount } = applyImportRows(appState, pendingImportRows, createId);
+    appState = state;
+    saveAppState(appState, window.localStorage);
+    render();
+    elements.importFile.value = '';
+    resetImportPreview(`${importedCount}개 입고·시험 건을 등록했습니다. 원료 재고와 거래 내역에 반영했습니다.`);
+    showFeedback(`${importedCount}개 입고·시험 건을 엑셀에서 등록했습니다.`);
+  } catch (error) {
+    resetImportPreview(error instanceof Error ? error.message : '가져오기에 실패했습니다.');
+  }
+}
+
 function resetInboundForm() {
   elements.inboundForm.reset();
   elements.receiptDate.value = localDateString();
@@ -878,4 +955,6 @@ elements.outboundDate.value = today;
 syncBatchDateMinimums(elements.inboundForm);
 elements.inboundForm.addEventListener('submit', handleInboundSubmit);
 elements.outboundForm.addEventListener('submit', handleOutboundSubmit);
+elements.importFile.addEventListener('change', handleImportFileChange);
+elements.importSubmit.addEventListener('click', handleImportSubmit);
 render();

@@ -14,7 +14,7 @@
       <div>
         <p class="eyebrow">RAWMATERIAL HUB · MVP DEMO</p>
         <h1>원료 재고·시험 관리</h1>
-        <p class="intro">입고일과 시험번호가 다른 건은 따로 기록하고, 출고할 건을 직접 선택합니다.</p>
+        <p class="intro">가상 데이터로 둘러보세요. 입고·시험 건을 등록하거나 엑셀로 가져온 뒤, 검색·유효기간 확인·출고까지 이어서 확인할 수 있습니다.</p>
       </div>
       <div class="demo-badge"><span aria-hidden="true">●</span> 가상 데이터</div>
     </header>
@@ -126,6 +126,20 @@
       </section>
 
       <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+
+      <section class="panel import-panel" aria-labelledby="import-heading">
+        <div class="panel-heading panel-heading-wide">
+          <div><p class="section-kicker">BULK INTAKE</p><h2 id="import-heading">엑셀로 입고·시험 건 일괄 등록</h2></div>
+          <a id="import-template" class="button button-secondary" href="templates/RawMaterial-Hub-import-template.csv" download>엑셀 서식 다운로드</a>
+        </div>
+        <p class="help-text">서식에 맞춘 .xlsx 또는 UTF-8 .csv를 선택하세요. 파일은 15 MB·5,000행까지 지원합니다. 필수 값과 날짜·수량·중복을 먼저 검사하며, 오류가 있으면 전체 파일을 등록하지 않습니다. 데이터는 이 브라우저에 저장됩니다.</p>
+        <div class="import-controls">
+          <label for="import-file">가져올 파일</label>
+          <input id="import-file" type="file" accept=".xlsx,.csv">
+          <button id="import-submit" type="button" class="button button-primary" disabled>검증된 행 등록</button>
+        </div>
+        <div id="import-preview" class="import-preview" aria-live="polite">파일을 선택하면 등록 전 미리보기와 검증 결과가 표시됩니다.</div>
+      </section>
 
       <section class="panel data-panel">
         <div class="panel-heading panel-heading-wide">
