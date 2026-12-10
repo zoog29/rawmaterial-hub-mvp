@@ -20,6 +20,7 @@ const runtimeFiles = [
   'index.html',
   'styles.css',
   'src/app.mjs',
+  'src/batch-filters.mjs',
   'src/date-inputs.mjs',
   'src/identifier-inputs.mjs',
   'src/import-data.mjs',

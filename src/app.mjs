@@ -18,6 +18,7 @@ import { getLinkedDateMinimumUpdate } from './date-inputs.mjs';
 import { uppercaseEnglishLetters } from './identifier-inputs.mjs';
 import { loadAppState, saveAppState } from './storage.mjs';
 import { applyImportRows, parseSpreadsheetFile, validateImportRows } from './import-data.mjs';
+import { filterBatchViews } from './batch-filters.mjs';
 
 const sampleData = createSampleData();
 const loadedAppState = loadAppState(window.localStorage, sampleData);
@@ -27,6 +28,15 @@ if (appState !== loadedAppState) saveAppState(appState, window.localStorage);
 const elements = {
   inboundForm: document.querySelector('#inbound-form'),
   outboundForm: document.querySelector('#outbound-form'),
+  inboundDialog: document.querySelector('#inbound-dialog'),
+  outboundDialog: document.querySelector('#outbound-dialog'),
+  importDialog: document.querySelector('#import-dialog'),
+  openInboundDialog: document.querySelector('#open-inbound-dialog'),
+  openOutboundDialog: document.querySelector('#open-outbound-dialog'),
+  openImportDialog: document.querySelector('#open-import-dialog'),
+  sidebar: document.querySelector('#sidebar'),
+  sidebarContent: document.querySelector('#sidebar-content'),
+  sidebarToggle: document.querySelector('#sidebar-toggle'),
   materialSearch: document.querySelector('#material-search'),
   materialSuggestionField: document.querySelector('#material-suggestion-field'),
   materialSuggestionMenu: document.querySelector('#material-suggestion-menu'),
@@ -57,6 +67,9 @@ const elements = {
   batchRows: document.querySelector('#batch-rows'),
   aggregateRows: document.querySelector('#aggregate-rows'),
   batchSearch: document.querySelector('#batch-search'),
+  testStatusFilter: document.querySelector('#test-status-filter'),
+  expiryStatusFilter: document.querySelector('#expiry-status-filter'),
+  resetBatchFilters: document.querySelector('#reset-batch-filters'),
   searchResultsCount: document.querySelector('#search-results-count'),
   transactionRows: document.querySelector('#transaction-rows'),
   importFile: document.querySelector('#import-file'),
@@ -406,8 +419,12 @@ function appendEmptyRow(container, colspan, message) {
 }
 
 function currentBatchViews() {
-  return searchBatches(elements.batchSearch.value, appState.materials, appState.batches)
+  const views = searchBatches(elements.batchSearch.value, appState.materials, appState.batches)
     .map((batch) => buildBatchViewModel(batch, appState.materials, appState.batches, appState.transactions));
+  return filterBatchViews(views, {
+    testStatus: elements.testStatusFilter.value,
+    expiryStatus: elements.expiryStatusFilter.value,
+  });
 }
 
 function renderBatchRows() {
@@ -416,49 +433,61 @@ function renderBatchRows() {
   elements.searchResultsCount.textContent = `검색 결과 ${views.length}건`;
 
   if (views.length === 0) {
-    appendEmptyRow(elements.batchRows, 13, '검색 조건에 맞는 입고·시험 건이 없습니다.');
+    appendEmptyRow(elements.batchRows, 10, '검색 조건에 맞는 입고·시험 건이 없습니다.');
     return views;
   }
 
   for (const view of views) {
     const { batch, material, balance, expiry, canIssue } = view;
     const row = document.createElement('tr');
-    createCell(row, material?.name ?? '알 수 없는 원료');
-    createCell(row, material?.manufacturer ?? '—');
+
+    const materialCell = document.createElement('td');
+    const materialName = document.createElement('span');
+    materialName.className = 'material-name';
+    materialName.textContent = material?.name ?? '알 수 없는 원료';
+    const manufacturer = document.createElement('small');
+    manufacturer.className = 'table-subline';
+    manufacturer.textContent = material?.manufacturer ?? '제조사 정보 없음';
+    materialCell.append(materialName, manufacturer);
+    row.append(materialCell);
+
     createCell(row, batch.lotNumber);
     createCell(row, batch.testNumber);
     createCell(row, batch.receiptDate);
-    createCell(row, batch.testRequestDate);
-    createCell(row, batch.resultNotifiedDate);
-    const statusCell = document.createElement('td');
-    const statusSelect = document.createElement('select');
-    statusSelect.className = 'inline-status-select';
-    statusSelect.dataset.batchId = batch.id;
-    statusSelect.setAttribute('aria-label', `${batch.testNumber} 시험 상태`);
-    for (const value of ['의뢰 전', '진행 중', '적합', '부적합']) {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = value;
-      option.selected = value === batch.testStatus;
-      statusSelect.append(option);
-    }
-    statusCell.append(statusSelect);
-    row.append(statusCell);
-    createCell(row, batch.expiryDate);
 
+    const scheduleCell = document.createElement('td');
+    scheduleCell.className = 'schedule-cell';
+    for (const [label, value] of [['의뢰', batch.testRequestDate], ['결과', batch.resultNotifiedDate]]) {
+      const line = document.createElement('span');
+      line.textContent = `${label} · ${value || '—'}`;
+      scheduleCell.append(line);
+    }
+    row.append(scheduleCell);
+
+    const statusCell = document.createElement('td');
+    const statusBadge = document.createElement('span');
+    statusBadge.className = 'status-badge status-label';
+    statusBadge.dataset.status = batch.testStatus;
+    statusBadge.textContent = batch.testStatus;
+    statusCell.append(statusBadge);
+    row.append(statusCell);
+
+    const expiryCell = document.createElement('td');
+    expiryCell.className = 'expiry-cell';
+    const expiryDate = document.createElement('span');
+    expiryDate.textContent = batch.expiryDate;
     const warningText = expiry.state === 'expired'
       ? '만료'
       : expiry.state === 'imminent'
         ? `임박 · ${expiry.daysRemaining}일`
         : '정상';
-    const warningCell = document.createElement('td');
     const warning = document.createElement('span');
     warning.className = `warning-label warning-${expiry.state}`;
     warning.textContent = warningText;
-    warningCell.append(warning);
-    row.append(warningCell);
-    createCell(row, String(balance), 'numeric');
+    expiryCell.append(expiryDate, warning);
+    row.append(expiryCell);
 
+    createCell(row, `${balance}개`, 'numeric stock-amount');
     const availability = expiry.state === 'expired'
       ? '만료로 출고 차단'
       : batch.testStatus !== '적합'
@@ -466,7 +495,8 @@ function renderBatchRows() {
         : balance <= 0
           ? '재고 없음'
           : canIssue ? '출고 가능' : '출고 불가';
-    createCell(row, availability);
+    createCell(row, availability, canIssue ? 'outbound-available' : 'outbound-blocked');
+
     const actions = document.createElement('td');
     const editButton = document.createElement('button');
     editButton.type = 'button';
@@ -674,6 +704,7 @@ function handleInboundSubmit(event) {
     appState = recordInboundReceipt(appState, batch, quantity, createId('transaction'));
     saveAppState(appState, window.localStorage);
     render();
+    elements.inboundDialog.close();
     resetInboundForm();
     showFeedback(`${batch.testNumber} 입고·시험 건을 등록했습니다.`);
   } catch (error) {
@@ -720,6 +751,7 @@ function handleOutboundSubmit(event) {
   appState = result.state;
   saveAppState(appState, window.localStorage);
   render();
+  elements.outboundDialog.close();
   elements.outboundForm.reset();
   elements.outboundDate.value = localDateString();
   outboundSuggestionPicker.close();
@@ -789,20 +821,6 @@ function handleMaterialSubmit(event) {
 function handleMaterialAction(event) {
   const button = event.target.closest('button[data-action="edit-material"]');
   if (button) openMaterialEditor(button.dataset.materialId);
-}
-
-function handleBatchStatusChange(event) {
-  const select = event.target.closest('select[data-batch-id]');
-  if (!select) return;
-  try {
-    appState = updateBatch(appState, select.dataset.batchId, { testStatus: select.value });
-    saveAppState(appState, window.localStorage);
-    render();
-    showFeedback('시험 상태를 변경했습니다. 출고 상태는 기준에 따라 다시 계산했습니다.');
-  } catch (error) {
-    render();
-    showFeedback(error instanceof Error ? error.message : '시험 상태를 변경하지 못했습니다.', 'error');
-  }
 }
 
 function openBatchEditor(batchId) {
@@ -916,6 +934,40 @@ function handleBatchAction(event) {
   if (button) openBatchEditor(button.dataset.batchId);
 }
 
+function refreshBatchResults() {
+  const visibleViews = renderBatchRows();
+  renderAggregateRows(visibleViews);
+}
+
+function setSidebarExpanded(expanded) {
+  elements.sidebar.classList.toggle('is-expanded', expanded);
+  elements.sidebarToggle.setAttribute('aria-expanded', String(expanded));
+}
+
+function initializeSectionNavigation() {
+  const sections = ['overview', 'batch-stock', 'movement-history']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  const links = [...document.querySelectorAll('[data-nav-section]')];
+  const setActive = (id) => {
+    for (const link of links) {
+      const active = link.dataset.navSection === id;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+
+  for (const link of links) link.addEventListener('click', () => setSidebarExpanded(false));
+  if (typeof IntersectionObserver !== 'function') return;
+  const observer = new IntersectionObserver((entries) => {
+    const visible = entries.filter((entry) => entry.isIntersecting)
+      .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+    if (visible) setActive(visible.target.id);
+  }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+  for (const section of sections) observer.observe(section);
+}
+
 for (const closeButton of document.querySelectorAll('[data-close-dialog]')) {
   closeButton.addEventListener('click', () => closeButton.closest('dialog').close());
 }
@@ -928,13 +980,30 @@ for (const form of [elements.inboundForm, elements.batchForm]) {
 
 elements.openMaterialDialog.addEventListener('click', openMaterialAddDialog);
 elements.openMaterialsDialog.addEventListener('click', openMaterialsDialog);
+elements.openInboundDialog.addEventListener('click', () => elements.inboundDialog.showModal());
+elements.openOutboundDialog.addEventListener('click', () => elements.outboundDialog.showModal());
+elements.openImportDialog.addEventListener('click', () => elements.importDialog.showModal());
+elements.sidebarToggle.addEventListener('click', () => {
+  setSidebarExpanded(elements.sidebarToggle.getAttribute('aria-expanded') !== 'true');
+});
+elements.sidebarContent.addEventListener('click', (event) => {
+  const action = event.target.closest('button[data-open-dialog]');
+  if (!action) return;
+  const dialog = {
+    inbound: elements.inboundDialog,
+    outbound: elements.outboundDialog,
+    import: elements.importDialog,
+  }[action.dataset.openDialog];
+  if (dialog) dialog.showModal();
+  setSidebarExpanded(false);
+});
+initializeSectionNavigation();
 elements.materialsManagementSearch.addEventListener('input', () => {
   renderMaterialManagementRows(elements.materialsManagementSearch.value);
 });
 elements.materialsRows.addEventListener('click', handleMaterialAction);
 elements.materialForm.addEventListener('submit', handleMaterialSubmit);
 elements.batchForm.addEventListener('submit', handleBatchSubmit);
-elements.batchRows.addEventListener('change', handleBatchStatusChange);
 elements.batchRows.addEventListener('click', handleBatchAction);
 elements.transactionForm.addEventListener('submit', handleTransactionSubmit);
 elements.transactionRows.addEventListener('click', handleTransactionAction);
@@ -944,9 +1013,14 @@ elements.batchForm.addEventListener('input', handleBatchDateInput);
 elements.batchForm.addEventListener('change', handleBatchDateInput);
 syncBatchDateMinimums(elements.batchForm);
 
-elements.batchSearch.addEventListener('input', () => {
-  const visibleViews = renderBatchRows();
-  renderAggregateRows(visibleViews);
+elements.batchSearch.addEventListener('input', refreshBatchResults);
+elements.testStatusFilter.addEventListener('change', refreshBatchResults);
+elements.expiryStatusFilter.addEventListener('change', refreshBatchResults);
+elements.resetBatchFilters.addEventListener('click', () => {
+  elements.batchSearch.value = '';
+  elements.testStatusFilter.value = 'all';
+  elements.expiryStatusFilter.value = 'all';
+  refreshBatchResults();
 });
 
 const today = localDateString();
