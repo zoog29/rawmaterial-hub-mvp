@@ -5,9 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="가상 데이터로 입고·시험 건별 원료 재고를 조회하는 RawMaterial Hub MVP">
   <meta name="theme-color" content="#F5F7FA">
+  <script id="app-bootstrap">
+    if (window.location.protocol === 'file:') {
+      window.location.replace(new URL('RawMaterial-Hub-UI-Preview.html', window.location.href));
+    } else {
+      const appModule = document.createElement('script');
+      appModule.type = 'module';
+      appModule.src = 'src/app.mjs';
+      document.head.append(appModule);
+    }
+  </script>
   <title>RawMaterial Hub · 재고 조회</title>
   <link rel="stylesheet" href="styles.css">
-  <script type="module" src="src/app.mjs"></script>
 </head>
 <body>
   <div class="app-layout">

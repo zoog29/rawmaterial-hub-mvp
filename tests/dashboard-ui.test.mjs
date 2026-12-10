@@ -3,8 +3,22 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const standalone = readFileSync(new URL('../RawMaterial-Hub-UI-Preview.html', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../src/app.mjs', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+
+test('redirects a direct file:// open to the bundled standalone preview', () => {
+  assert.match(html, /location\.protocol\s*===\s*['"]file:/);
+  assert.match(html, /RawMaterial-Hub-UI-Preview\.html/);
+});
+
+test('bundles styles and app logic so the preview works when opened as a local file', () => {
+  assert.match(standalone, /<style>/);
+  assert.match(standalone, /#summary-materials/);
+  assert.doesNotMatch(standalone, /<script[^>]+src=/);
+  assert.doesNotMatch(standalone, /<link rel="stylesheet" href="styles\.css"/);
+  assert.doesNotMatch(standalone, /type="module"/);
+});
 
 test('puts title actions, short summary, filters, and inventory table in the first dashboard flow', () => {
   const ids = ['overview', 'summary-grid', 'batch-stock', 'batch-toolbar', 'batch-rows', 'movement-history'];

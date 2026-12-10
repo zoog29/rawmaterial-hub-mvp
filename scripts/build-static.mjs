@@ -19,6 +19,7 @@ if (!sourceRelation.startsWith('..') && !isAbsolute(sourceRelation)) {
 const runtimeFiles = [
   'index.html',
   'styles.css',
+  'RawMaterial-Hub-UI-Preview.html',
   'src/app.mjs',
   'src/batch-filters.mjs',
   'src/date-inputs.mjs',

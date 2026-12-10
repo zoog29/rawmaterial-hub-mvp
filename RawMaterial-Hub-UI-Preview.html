@@ -1,0 +1,2269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="가상 데이터로 입고·시험 건별 원료 재고를 조회하는 RawMaterial Hub MVP">
+  <meta name="theme-color" content="#F5F7FA">
+  <title>RawMaterial Hub · 재고 조회</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  color: #213249;
+  background: #F5F7FA;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --canvas: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-soft: #F8FAFC;
+  --navy: #172B45;
+  --navy-strong: #10233B;
+  --ink: #213249;
+  --muted: #68788D;
+  --border: #DCE3EB;
+  --blue: #315F98;
+  --blue-soft: #EAF1F8;
+  --success: #246548;
+  --success-soft: #EAF5EF;
+  --warning: #8A5A0A;
+  --warning-soft: #FFF5DF;
+  --danger: #A63832;
+  --danger-soft: #FCEDEC;
+  --radius: 9px;
+  --shadow: 0 1px 2px rgba(23, 43, 69, .04), 0 6px 18px rgba(23, 43, 69, .035);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid rgba(49, 95, 152, .42); outline-offset: 2px; }
+
+.app-layout { display: grid; grid-template-columns: 226px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; z-index: 20; display: flex; flex-direction: column; width: 226px; height: 100vh; padding: 18px 13px 14px; border-right: 1px solid var(--border); background: var(--surface); }
+.sidebar-brand { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 7px; }
+.brand-mark { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 9px; background: var(--navy); color: white; font: 800 13px/1 system-ui, sans-serif; letter-spacing: -.04em; }
+.brand-name { color: var(--navy); font-size: 14px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+.brand-name small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 500; }
+.sidebar-toggle { display: none; }
+.sidebar-content { display: flex; flex: 1; flex-direction: column; padding-top: 29px; }
+.sidebar-label { margin: 0 8px 9px; color: #8793A3; font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .12em; }
+.sidebar-nav, .sidebar-actions { display: grid; gap: 4px; }
+.sidebar-link, .sidebar-action { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 9px 10px; border: 0; border-radius: 7px; background: transparent; color: #526176; text-align: left; text-decoration: none; font-size: 13px; font-weight: 600; transition: background-color .15s ease, color .15s ease; }
+.sidebar-link span { display: inline-grid; place-items: center; width: 18px; color: #7E8CA0; font-size: 17px; }
+.sidebar-link:hover, .sidebar-action:hover { background: #F2F5F8; color: var(--navy); }
+.sidebar-link.is-active { background: var(--blue-soft); color: var(--navy); font-weight: 750; }
+.sidebar-link.is-active span { color: var(--blue); }
+.sidebar-divider { height: 1px; margin: 20px 8px 17px; background: var(--border); }
+.sidebar-action { min-height: 38px; padding-left: 12px; color: #45566D; font-size: 12px; }
+.sidebar-foot { display: flex; align-items: center; gap: 8px; margin: auto 8px 0; padding: 12px 0 2px; color: var(--muted); font-size: 11px; }
+.demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #4B8A69; box-shadow: 0 0 0 3px var(--success-soft); }
+.dashboard-main { min-width: 0; }
+.app-shell { width: min(1540px, calc(100% - 52px)); margin: 0 auto; padding: 20px 0 30px; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 16px; scroll-margin-top: 14px; }
+.header-copy { min-width: 0; }
+.eyebrow, .section-kicker { margin: 0 0 5px; color: var(--muted); font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .13em; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin: 0 0 4px; color: var(--navy); font-size: clamp(23px, 2vw, 30px); line-height: 1.24; letter-spacing: -.035em; }
+.intro { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.header-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 13px; border: 1px solid transparent; border-radius: 7px; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.25; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease, transform .15s ease; }
+.button-dark, .button-primary { background: var(--navy); color: #fff; }
+.button-dark:hover, .button-primary:hover { background: var(--navy-strong); }
+.button-secondary { border-color: var(--border); background: #fff; color: var(--navy); }
+.button-secondary:hover { border-color: #B7C4D3; background: #F8FAFC; }
+.button-quiet { min-height: 38px; padding: 8px 10px; border-color: transparent; background: transparent; color: #586A80; }
+.button-quiet:hover { background: #F2F5F8; color: var(--navy); }
+.button-small { min-height: 32px; padding: 6px 9px; font-size: 11px; }
+.button-danger { border-color: #F0CBC8; background: #fff; color: var(--danger); }
+.button-danger:hover { background: var(--danger-soft); }
+.button:disabled { cursor: not-allowed; opacity: .5; }
+
+.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.summary-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 12px 15px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.summary-card span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.summary-card strong { color: var(--navy); font: 750 21px/1.1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.feedback { min-height: 0; margin: 0; padding: 0; color: var(--success); font-size: 13px; }
+.feedback:not(:empty) { margin: 0 0 12px; padding: 9px 12px; border: 1px solid #C9E2D2; border-radius: 7px; background: var(--success-soft); }
+.feedback[data-kind="error"] { border-color: #F0CBC8; background: var(--danger-soft); color: var(--danger); }
+
+.panel { min-width: 0; margin-bottom: 14px; padding: 17px 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+.data-panel { scroll-margin-top: 14px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 11px; }
+.section-heading h2, .panel-heading h2 { margin: 0; color: var(--navy); font-size: 18px; line-height: 1.3; letter-spacing: -.02em; }
+.section-heading .help-text { max-width: 430px; margin: 0; text-align: right; }
+.help-text { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+.filter-toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(145px, 178px) minmax(145px, 178px) auto auto; align-items: center; gap: 8px; margin: 0 0 10px; }
+.filter-toolbar input, .filter-toolbar select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--ink); font-size: 12px; }
+.filter-toolbar input::placeholder { color: #8995A5; }
+.filter-toolbar input:focus, .filter-toolbar select:focus { border-color: #8EA9C8; outline: 3px solid rgba(49, 95, 152, .12); }
+#search-results-count { min-width: 74px; color: var(--muted); font: 650 11px/1.2 system-ui, sans-serif; text-align: right; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.table-wrap { width: 100%; overflow: auto; }
+.inventory-table-wrap { max-height: min(58vh, 570px); border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 12px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid #E8EDF2; vertical-align: middle; }
+th { color: #738195; background: #F8FAFC; font-size: 10px; font-weight: 750; letter-spacing: .035em; white-space: nowrap; }
+.batch-table { min-width: 985px; }
+.batch-table thead th { position: sticky; top: 0; z-index: 1; border-bottom-color: var(--border); }
+.batch-table tbody tr:hover, .movement-table tbody tr:hover { background: #FAFBFC; }
+tbody tr:last-child td { border-bottom: 0; }
+td { color: #34455B; }
+.numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.material-name { display: block; color: var(--navy); font-weight: 700; white-space: nowrap; }
+.table-subline { display: block; margin-top: 2px; color: #8290A1; font-size: 10px; line-height: 1.25; white-space: nowrap; }
+.schedule-cell { min-width: 110px; color: #5C6D81; font-size: 10px; line-height: 1.45; }
+.schedule-cell span { display: block; white-space: nowrap; }
+.expiry-cell { display: grid; justify-items: start; gap: 4px; white-space: nowrap; }
+.stock-amount { color: var(--navy); font-weight: 750; }
+.status-badge, .warning-label, .outbound-available, .outbound-blocked { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 3px 7px; border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 750; line-height: 1.2; white-space: nowrap; }
+.status-badge[data-status="적합"] { border-color: #C7E1D0; background: var(--success-soft); color: var(--success); }
+.status-badge[data-status="부적합"] { border-color: #F0CBC8; background: var(--danger-soft); color: var(--danger); }
+.status-badge[data-status="진행 중"] { border-color: #C9D9EC; background: var(--blue-soft); color: #315F98; }
+.status-badge[data-status="의뢰 전"] { border-color: #DCE3EB; background: #F3F5F7; color: #5E6D7F; }
+.warning-normal { border-color: #C7E1D0; background: var(--success-soft); color: var(--success); }
+.warning-imminent { border-color: #F1DDAE; background: var(--warning-soft); color: var(--warning); }
+.warning-expired { border-color: #F0CBC8; background: var(--danger-soft); color: var(--danger); }
+.outbound-available { color: var(--success); white-space: normal; }
+.outbound-blocked { color: #7D6970; white-space: normal; }
+.empty-row { padding: 24px 12px; color: var(--muted); text-align: center; }
+.row-actions, .dialog-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.dialog-actions { justify-content: flex-end; margin-top: 12px; }
+.aggregate-wrap { margin-top: 11px; border-top: 1px solid var(--border); color: var(--muted); }
+.aggregate-wrap summary { padding: 10px 2px 2px; color: #52637A; font-size: 11px; font-weight: 650; cursor: pointer; }
+.aggregate-table-wrap { margin-top: 8px; }
+.aggregate-table-wrap table { max-width: 700px; }
+
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+.panel-heading-wide { align-items: end; margin-bottom: 14px; }
+.panel-heading-wide .help-text { max-width: 420px; margin: 0; text-align: right; }
+.step-mark { color: var(--blue); font: 700 18px/1 system-ui, sans-serif; }
+.entry-form { display: grid; gap: 12px; margin-top: 14px; }
+.entry-form label, .dialog-form label { display: grid; gap: 5px; color: #43546B; font-size: 12px; font-weight: 650; }
+.entry-form input, .entry-form select, .dialog-form input, .dialog-form select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #D4DDE7; border-radius: 7px; background: #fff; color: var(--ink); }
+.suggestion-control { display: grid; gap: 5px; min-width: 0; }
+.suggestion-control > label { color: #43546B; font-size: 12px; font-weight: 650; }
+.suggestion-field { position: relative; width: 100%; min-width: 0; }
+.suggestion-menu { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; display: flex; flex-direction: column; gap: 6px; width: min(420px, calc(100vw - 28px)); height: 240px; min-width: min(240px, calc(100vw - 28px)); min-height: 110px; max-width: 560px; max-height: calc(100vh - 28px); padding: 8px; overflow: hidden; resize: both; border: 1px solid var(--border); border-radius: 8px; background: #fff; box-shadow: 0 12px 32px rgba(23, 43, 69, .18); }
+.suggestion-menu[hidden] { display: none; }
+.suggestion-options { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-height: 0; overflow: auto; }
+.suggestion-option { display: block; width: 100%; flex: 0 0 auto; padding: 9px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--navy); text-align: left; font: inherit; font-size: 12px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.suggestion-option:hover, .suggestion-option.is-active { background: var(--blue-soft); }
+.suggestion-empty { margin: auto; padding: 12px; color: var(--muted); font-size: 12px; text-align: center; }
+.suggestion-resize-hint { flex: 0 0 auto; padding-top: 5px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; line-height: 1.3; text-align: right; pointer-events: none; }
+.entry-form input:focus-visible, .entry-form select:focus-visible, .dialog-form input:focus-visible, .dialog-form select:focus-visible, .button:focus-visible { outline: 3px solid rgba(49, 95, 152, .3); outline-offset: 2px; }
+.material-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.material-actions .button { flex: 1 1 160px; }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.field-note { margin: -6px 0 0; color: #8290A1; font-size: 10px; line-height: 1.4; }
+.inline-hint { min-height: 18px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+.rule-note { display: grid; gap: 4px; margin-top: 15px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 7px; background: #F8FAFC; font-size: 11px; line-height: 1.45; }
+.rule-note strong { color: var(--navy); }
+.import-downloads { display: flex; flex-wrap: wrap; gap: 8px; }
+.import-controls { display: grid; grid-template-columns: auto minmax(180px, 1fr) auto; align-items: center; gap: 10px; margin: 14px 0 10px; }
+.import-controls label { color: #43546B; font-size: 12px; font-weight: 650; }
+.import-controls input[type="file"] { width: 100%; min-height: 40px; padding: 6px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--navy); font-size: 11px; }
+.import-preview { min-height: 40px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.import-preview .import-success { margin: 0 0 9px; color: var(--success); font-weight: 700; }
+.import-preview-wrap { max-height: 260px; }
+.import-preview-table { min-width: 620px; font-size: 11px; }
+
+.management-search-label { display: grid; gap: 5px; color: #43546B; font-size: 12px; font-weight: 650; }
+.management-search-label input { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--navy); }
+.management-table-wrap { max-height: 58vh; margin-top: 12px; }
+.management-table-wrap th:last-child, .management-table-wrap td:last-child { width: 1%; white-space: nowrap; }
+
+.editor-dialog { width: min(560px, calc(100% - 28px)); max-height: min(88vh, 820px); overflow-y: auto; padding: 20px; border: 1px solid #CAD4DF; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 70px rgba(16, 35, 59, .22); }
+.editor-dialog-wide, .operation-dialog { width: min(720px, calc(100% - 28px)); }
+.editor-dialog::backdrop { background: rgba(16, 35, 59, .38); }
+.dialog-form { display: grid; gap: 12px; }
+.operation-dialog > .panel { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.operation-dialog .panel-heading h2 { font-size: 20px; }
+.operation-dialog .panel-heading .section-kicker { margin-bottom: 5px; }
+.operation-dialog .help-text { margin-bottom: 12px; }
+.operation-dialog .entry-form { margin-top: 12px; }
+.operation-dialog .import-panel { padding: 0; }
+.operation-dialog .panel-heading-wide { align-items: center; }
+.operation-dialog .panel-heading-wide .help-text { text-align: left; }
+
+.feedback:not(:empty), .panel, .summary-card, .inventory-table-wrap { scroll-margin-top: 16px; }
+footer { padding: 12px 0 5px; color: #8793A3; font-size: 10px; text-align: center; }
+
+@media (max-width: 1100px) {
+  .app-layout { grid-template-columns: 202px minmax(0, 1fr); }
+  .sidebar { width: 202px; }
+  .app-shell { width: min(100% - 36px, 1180px); }
+  .filter-toolbar { grid-template-columns: minmax(190px, 1fr) minmax(132px, 160px) minmax(132px, 160px) auto auto; }
+  .header-actions { gap: 6px; }
+  .header-actions .button { padding-inline: 10px; }
+}
+
+@media (max-width: 900px) {
+  .app-layout { display: block; }
+  .sidebar { position: sticky; top: 0; width: 100%; height: auto; min-height: 62px; padding: 8px 16px; border-right: 0; border-bottom: 1px solid var(--border); box-shadow: 0 3px 12px rgba(23, 43, 69, .05); }
+  .sidebar-brand { justify-content: space-between; min-height: 44px; padding: 0; }
+  .brand-name { margin-right: auto; }
+  .sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; min-height: 38px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: white; color: var(--navy); font-size: 12px; font-weight: 700; }
+  .sidebar-content { display: none; position: absolute; top: 100%; right: 0; left: 0; padding: 14px 16px 16px; border-bottom: 1px solid var(--border); background: white; box-shadow: 0 12px 22px rgba(23, 43, 69, .12); }
+  .sidebar.is-expanded .sidebar-content { display: flex; }
+  .sidebar-content .sidebar-label { margin-left: 3px; }
+  .sidebar-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sidebar-link { justify-content: flex-start; min-height: 40px; padding-inline: 8px; font-size: 11px; }
+  .sidebar-divider { margin: 14px 0 12px; }
+  .sidebar-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sidebar-action { justify-content: center; min-height: 40px; padding: 8px; border: 1px solid var(--border); background: #fff; font-size: 11px; }
+  .sidebar-foot { margin: 12px 3px 0; padding: 0; }
+  .dashboard-main { width: 100%; }
+  .app-shell { width: min(100% - 32px, 980px); padding-top: 17px; }
+  .inventory-table-wrap { max-height: 54vh; }
+}
+
+@media (max-width: 680px) {
+  .app-shell { width: min(100% - 24px, 640px); padding-top: 14px; }
+  .page-header { align-items: flex-start; flex-direction: column; gap: 11px; margin-bottom: 12px; }
+  .header-actions { width: 100%; justify-content: flex-start; }
+  .header-actions .button { flex: 1 1 30%; min-width: 105px; min-height: 42px; padding-inline: 8px; font-size: 11px; }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+  .summary-card { min-height: 56px; padding: 10px 11px; }
+  .summary-card:last-child { grid-column: 1 / -1; }
+  .summary-card span { font-size: 11px; }
+  .summary-card strong { font-size: 18px; }
+  .panel { padding: 14px 12px; margin-bottom: 10px; }
+  .section-heading { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .section-heading h2 { font-size: 16px; }
+  .section-heading .help-text { text-align: left; }
+  .filter-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+  .filter-toolbar input { grid-column: 1 / -1; }
+  .filter-toolbar .button-quiet { justify-self: start; }
+  #search-results-count { justify-self: end; align-self: center; }
+  .inventory-table-wrap { max-height: 58vh; }
+  .batch-table { min-width: 950px; }
+  .field-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .import-controls { grid-template-columns: 1fr; align-items: stretch; }
+  .panel-heading-wide { align-items: flex-start; flex-direction: column; }
+  .panel-heading-wide .help-text { text-align: left; }
+}
+
+@media (max-width: 420px) {
+  .sidebar-nav { grid-template-columns: 1fr; }
+  .sidebar-link { min-height: 38px; }
+  .sidebar-actions { grid-template-columns: 1fr; }
+  .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .header-actions .button { min-width: 0; }
+  .field-row { grid-template-columns: 1fr; }
+  .editor-dialog { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar" aria-label="대시보드 바로가기">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">RH</span>
+        <span class="brand-name">RawMaterial Hub<small>재고 관리</small></span>
+        <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-expanded="false" aria-controls="sidebar-content">메뉴</button>
+      </div>
+      <div class="sidebar-content" id="sidebar-content">
+        <p class="sidebar-label">DASHBOARD</p>
+        <nav class="sidebar-nav" aria-label="화면 이동">
+          <a class="sidebar-link is-active" href="#overview" data-nav-section="overview"><span aria-hidden="true">⌂</span>개요</a>
+          <a class="sidebar-link" href="#batch-stock" data-nav-section="batch-stock"><span aria-hidden="true">▤</span>입고·시험 재고</a>
+          <a class="sidebar-link" href="#movement-history" data-nav-section="movement-history"><span aria-hidden="true">↕</span>입출고 내역</a>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <p class="sidebar-label">빠른 작업</p>
+        <div class="sidebar-actions">
+          <button type="button" class="sidebar-action" data-open-dialog="inbound">+ 입고 등록</button>
+          <button type="button" class="sidebar-action" data-open-dialog="outbound">− 출고 등록</button>
+          <button type="button" class="sidebar-action" data-open-dialog="import">⇧ 엑셀 가져오기</button>
+        </div>
+        <div class="sidebar-foot"><span class="demo-dot"></span>가상 데이터 데모</div>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="app-shell">
+        <header class="page-header" id="overview">
+          <div class="header-copy">
+            <p class="eyebrow">RAWMATERIAL HUB · INVENTORY</p>
+            <h1>원료 재고 조회</h1>
+            <p class="intro">입고·시험 건별 재고와 출고 가능 상태를 확인합니다.</p>
+          </div>
+          <div class="header-actions" aria-label="주요 작업">
+            <button id="open-inbound-dialog" type="button" class="button button-dark">입고 등록</button>
+            <button id="open-outbound-dialog" type="button" class="button button-dark">출고 등록</button>
+            <button id="open-import-dialog" type="button" class="button button-dark">엑셀 가져오기</button>
+          </div>
+        </header>
+
+        <section class="summary-grid" id="summary-grid" aria-label="재고 요약">
+          <article class="summary-card"><span>원료 종류</span><strong id="summary-materials">—</strong></article>
+          <article class="summary-card"><span>입고·시험 건</span><strong id="summary-batches">—</strong></article>
+          <article class="summary-card"><span>현재 재고 합계</span><strong id="summary-stock">—</strong></article>
+        </section>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+
+        <section class="panel data-panel inventory-panel" id="batch-stock" aria-labelledby="inventory-heading">
+          <div class="section-heading">
+            <div><p class="section-kicker">INVENTORY</p><h2 id="inventory-heading">입고·시험 건별 재고</h2></div>
+            <p class="help-text">시험번호별 재고를 분리해 표시합니다. 출고는 적합·기한 이내 건에서만 가능합니다.</p>
+          </div>
+          <div class="filter-toolbar" id="batch-toolbar" role="search" aria-label="재고 검색 및 필터">
+            <label class="sr-only" for="batch-search">원료명·로트번호·시험번호 검색</label>
+            <input id="batch-search" type="search" autocomplete="off" placeholder="원료명·로트번호·시험번호 검색">
+            <label class="sr-only" for="test-status-filter">시험 상태 필터</label>
+            <select id="test-status-filter" aria-label="시험 상태">
+              <option value="all">모든 시험 상태</option>
+              <option value="의뢰 전">의뢰 전</option>
+              <option value="진행 중">진행 중</option>
+              <option value="적합">적합</option>
+              <option value="부적합">부적합</option>
+            </select>
+            <label class="sr-only" for="expiry-status-filter">유효기간 상태 필터</label>
+            <select id="expiry-status-filter" aria-label="유효기간 상태">
+              <option value="all">모든 유효기간</option>
+              <option value="normal">정상</option>
+              <option value="imminent">임박</option>
+              <option value="expired">만료</option>
+            </select>
+            <button id="reset-batch-filters" class="button button-quiet" type="button">초기화</button>
+            <output id="search-results-count" aria-live="polite">—</output>
+          </div>
+          <div class="table-wrap inventory-table-wrap">
+            <table class="batch-table">
+              <thead><tr><th>원료 / 제조사</th><th>로트번호</th><th>시험번호</th><th>입고일</th><th>시험 일정</th><th>시험 상태</th><th>유효기간</th><th class="numeric">건별 재고</th><th>출고 조건</th><th>작업</th></tr></thead>
+              <tbody id="batch-rows"></tbody>
+            </table>
+          </div>
+          <details class="aggregate-wrap">
+            <summary>현재 검색 결과의 로트별 재고 합계</summary>
+            <div class="table-wrap aggregate-table-wrap">
+              <table><thead><tr><th>원료</th><th>제조자</th><th>로트</th><th class="numeric">로트 총재고</th></tr></thead><tbody id="aggregate-rows"></tbody></table>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel data-panel movement-panel" id="movement-history" aria-labelledby="movement-heading">
+          <div class="section-heading">
+            <div><p class="section-kicker">MOVEMENT HISTORY</p><h2 id="movement-heading">입출고 내역</h2></div>
+            <p class="help-text">각 거래는 선택한 입고·시험 건에 연결됩니다.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="movement-table">
+              <thead><tr><th>일자</th><th>구분</th><th>원료</th><th>로트</th><th>시험번호</th><th class="numeric">수량</th><th>작업</th></tr></thead>
+              <tbody id="transaction-rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <footer>가상 데이터 기반 데모 · 변경 내용은 이 브라우저에만 저장됩니다.</footer>
+      </div>
+    </main>
+  </div>
+
+  <datalist id="material-options"></datalist>
+  <dialog id="inbound-dialog" class="editor-dialog operation-dialog" aria-label="입고 등록">
+    <article class="panel">
+          <div class="panel-heading">
+            <div><p class="section-kicker">RECEIPT · TEST BATCH</p><h2>입고·시험 건 등록</h2></div>
+            <span class="step-mark">01</span>
+          </div>
+          <p class="help-text">같은 원료·로트라도 새 입고와 시험번호는 별도 건으로 등록합니다.</p>
+          <form id="inbound-form" class="entry-form">
+            <div class="suggestion-control">
+              <label for="material-search">원료 검색·선택</label>
+              <div class="suggestion-field" id="material-suggestion-field">
+                <input name="materialChoice" id="material-search" autocomplete="off" required placeholder="원료명 또는 제조사 입력" aria-autocomplete="list" aria-controls="material-suggestions" aria-expanded="false">
+                <div class="suggestion-menu" id="material-suggestion-menu" hidden>
+                  <div class="suggestion-options" id="material-suggestions" role="listbox" aria-label="원료 선택 목록"></div>
+                  <div class="suggestion-resize-hint" aria-hidden="true">오른쪽 아래 모서리를 끌어 크기 조절</div>
+                </div>
+              </div>
+            </div>
+            <div class="material-actions">
+              <button type="button" id="open-material-dialog" class="button button-secondary">+ 새 원료 추가</button>
+              <button type="button" id="open-materials-dialog" class="button button-secondary">원료 목록 수정</button>
+            </div>
+            <div class="field-row">
+              <label>로트번호
+                <input name="lotNumber" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: LOT-A100">
+              </label>
+              <label>시험번호
+                <input name="testNumber" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: QC-101">
+              </label>
+            </div>
+            <p class="field-note">로트번호·시험번호의 영문 소문자는 자동으로 대문자로 바뀝니다. 숫자와 기호는 사용할 수 있습니다.</p>
+            <div class="field-row">
+              <label>입고일
+                <input type="date" max="9999-12-31" name="receiptDate" id="receipt-date" required>
+              </label>
+              <label>유효기간
+                <input type="date" max="9999-12-31" name="expiryDate" id="expiry-date" required>
+              </label>
+            </div>
+            <p class="field-note">유효기간은 입고일과 같거나 이후 날짜여야 합니다.</p>
+            <div class="field-row">
+              <label>시험 의뢰일
+                <input type="date" max="9999-12-31" name="testRequestDate" id="test-request-date">
+              </label>
+              <label>결과 통보일
+                <input type="date" max="9999-12-31" name="resultNotifiedDate" id="result-notified-date">
+              </label>
+            </div>
+            <p class="field-note">시험 의뢰일을 입력한 경우, 결과 통보일은 같은 날 또는 그 이후여야 합니다.</p>
+            <div class="field-row">
+              <label>시험 상태
+                <select name="testStatus" required>
+                  <option value="의뢰 전">의뢰 전</option>
+                  <option value="진행 중">진행 중</option>
+                  <option value="적합">적합</option>
+                  <option value="부적합">부적합</option>
+                </select>
+              </label>
+              <label>입고 수량 (정수)
+                <input type="number" name="quantity" min="1" step="1" inputmode="numeric" required>
+              </label>
+            </div>
+            <button type="submit" class="button button-primary">입고 건 등록</button>
+          </form>
+                  <div class="dialog-actions"><button type="button" class="button button-secondary" data-close-dialog>닫기</button></div>
+        </article>
+  </dialog>
+  <dialog id="outbound-dialog" class="editor-dialog operation-dialog" aria-label="출고 등록">
+    <article class="panel">
+          <div class="panel-heading">
+            <div><p class="section-kicker">ISSUE · SELECT A BATCH</p><h2>출고 등록</h2></div>
+            <span class="step-mark">02</span>
+          </div>
+          <p class="help-text">원료명·로트·시험번호를 입력해 검색하거나 제안 목록에서 고르세요. 시험 적합·유효기간 이내인 건만 표시됩니다.</p>
+          <form id="outbound-form" class="entry-form">
+            <div class="suggestion-control">
+              <label for="outbound-batch-search">출고할 입고·시험 건 검색·선택</label>
+              <div class="suggestion-field" id="outbound-suggestion-field">
+                <input type="search" name="batchChoice" id="outbound-batch-search" autocomplete="off" required placeholder="원료명, 로트번호, 시험번호로 검색" aria-autocomplete="list" aria-controls="outbound-suggestions" aria-expanded="false">
+                <div class="suggestion-menu" id="outbound-suggestion-menu" hidden>
+                  <div class="suggestion-options" id="outbound-suggestions" role="listbox" aria-label="출고 가능 입고·시험 건"></div>
+                  <div class="suggestion-resize-hint" aria-hidden="true">오른쪽 아래 모서리를 끌어 크기 조절</div>
+                </div>
+              </div>
+            </div>
+            <div class="field-row">
+              <label>출고일
+                <input type="date" max="9999-12-31" name="date" id="outbound-date" required>
+              </label>
+              <label>출고 수량 (정수)
+                <input type="number" name="quantity" min="1" step="1" inputmode="numeric" required>
+              </label>
+            </div>
+            <button type="submit" class="button button-dark">선택한 건에서 출고</button>
+          </form>
+          <div id="outbound-hint" class="inline-hint" aria-live="polite"></div>
+          <div class="rule-note"><strong>출고 기준</strong><span>해당 입고·시험 건의 재고 초과 불가 · 시험 부적합·유효기간 경과 건은 출고 불가</span></div>
+                  <div class="dialog-actions"><button type="button" class="button button-secondary" data-close-dialog>닫기</button></div>
+        </article>
+  </dialog>
+  <dialog id="import-dialog" class="editor-dialog editor-dialog-wide operation-dialog" aria-label="엑셀 가져오기">
+    <section class="panel import-panel" aria-labelledby="import-heading">
+        <div class="panel-heading panel-heading-wide">
+          <div><p class="section-kicker">BULK INTAKE</p><h2 id="import-heading">엑셀로 입고·시험 건 일괄 등록</h2></div>
+          <div class="import-downloads">
+            <a id="import-sample" class="button button-primary" href="examples/RawMaterial-Hub-import-sample.xlsx" download>예시 Excel 다운로드</a>
+            <a id="import-template" class="button button-secondary" href="templates/RawMaterial-Hub-import-template.csv" download>빈 CSV 서식</a>
+          </div>
+        </div>
+        <p class="help-text">서식에 맞춘 .xlsx 또는 UTF-8 .csv를 선택하세요. 파일은 15 MB·5,000행까지 지원합니다. 필수 값과 날짜·수량·중복을 먼저 검사하며, 오류가 있으면 전체 파일을 등록하지 않습니다. 데이터는 이 브라우저에 저장됩니다.</p>
+        <div class="import-controls">
+          <label for="import-file">가져올 파일</label>
+          <input id="import-file" type="file" accept=".xlsx,.csv">
+          <button id="import-submit" type="button" class="button button-primary" disabled>검증된 행 등록</button>
+        </div>
+        <div id="import-preview" class="import-preview" aria-live="polite">파일을 선택하면 등록 전 미리보기와 검증 결과가 표시됩니다.</div>
+              <div class="dialog-actions"><button type="button" class="button button-secondary" data-close-dialog>닫기</button></div>
+      </section>
+  </dialog>
+  <dialog id="material-dialog" class="editor-dialog">
+      <form id="material-form" class="dialog-form">
+        <input type="hidden" name="materialId">
+        <div class="panel-heading"><div><p class="section-kicker">MATERIAL</p><h2 id="material-dialog-title">새 원료 추가</h2></div></div>
+        <label>원료명<input name="name" required autocomplete="off"></label>
+        <label>제조자<input name="manufacturer" required autocomplete="off"></label>
+        <p class="help-text">원료명과 제조자가 모두 같은 품목은 중복 등록하지 않습니다.</p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-secondary" data-close-dialog>취소</button>
+          <button id="material-submit-button" type="submit" class="button button-primary">원료 추가</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="materials-dialog" class="editor-dialog editor-dialog-wide">
+      <div class="panel-heading"><div><p class="section-kicker">MATERIAL DIRECTORY</p><h2>원료 목록 수정</h2></div></div>
+      <label class="management-search-label">원료명·제조자 검색
+        <input id="materials-management-search" type="search" autocomplete="off" placeholder="수정할 원료를 입력하세요">
+      </label>
+      <div class="table-wrap management-table-wrap">
+        <table>
+          <thead><tr><th>원료명</th><th>제조자</th><th>작업</th></tr></thead>
+          <tbody id="materials-rows"></tbody>
+        </table>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="button button-secondary" data-close-dialog>닫기</button>
+      </div>
+    </dialog>
+
+    <dialog id="batch-dialog" class="editor-dialog editor-dialog-wide">
+      <form id="batch-form" class="dialog-form">
+        <input type="hidden" name="batchId">
+        <div class="panel-heading"><div><p class="section-kicker">RECEIPT · TEST BATCH</p><h2>입고·시험 건 수정</h2></div></div>
+        <label>원료 검색·선택<input name="materialChoice" list="material-options" autocomplete="off" required></label>
+        <div class="field-row">
+          <label>로트번호<input name="lotNumber" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <label>시험번호<input name="testNumber" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        </div>
+        <p class="field-note">로트번호·시험번호의 영문 소문자는 자동으로 대문자로 바뀝니다. 숫자와 기호는 사용할 수 있습니다.</p>
+        <div class="field-row">
+          <label>입고일<input type="date" max="9999-12-31" name="receiptDate" required></label>
+          <label>유효기간<input type="date" max="9999-12-31" name="expiryDate" required></label>
+        </div>
+        <p class="field-note">유효기간은 입고일과 같거나 이후 날짜여야 합니다.</p>
+        <div class="field-row">
+          <label>시험 의뢰일<input type="date" max="9999-12-31" name="testRequestDate"></label>
+          <label>결과 통보일<input type="date" max="9999-12-31" name="resultNotifiedDate"></label>
+        </div>
+        <p class="field-note">시험 의뢰일을 입력한 경우, 결과 통보일은 같은 날 또는 그 이후여야 합니다.</p>
+        <label>시험 상태
+          <select name="testStatus" required>
+            <option value="의뢰 전">의뢰 전</option><option value="진행 중">진행 중</option>
+            <option value="적합">적합</option><option value="부적합">부적합</option>
+          </select>
+        </label>
+        <p class="help-text">출고 상태는 시험 상태·유효기간·잔여 재고를 바탕으로 자동 계산됩니다.</p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-secondary" data-close-dialog>취소</button>
+          <button type="submit" class="button button-primary">변경 저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="transaction-dialog" class="editor-dialog">
+      <form id="transaction-form" class="dialog-form">
+        <input type="hidden" name="transactionId">
+        <div class="panel-heading"><div><p class="section-kicker">MOVEMENT HISTORY</p><h2>입출고 내역 수정</h2></div></div>
+        <p id="transaction-context" class="help-text"></p>
+        <label>일자<input type="date" max="9999-12-31" name="date" required></label>
+        <label>수량 (양의 정수)<input type="number" name="quantity" min="1" step="1" required></label>
+        <p class="help-text">구분과 연결된 입고·시험 건은 유지됩니다. 잘못 선택한 건은 삭제 후 올바르게 다시 등록하세요.</p>
+        <p class="help-text">재고가 음수가 되는 변경은 저장되지 않습니다.</p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-secondary" data-close-dialog>취소</button>
+          <button type="submit" class="button button-primary">변경 저장</button>
+        </div>
+      </form>
+    </dialog>
+  <script>
+(() => {
+  // src/identifier-inputs.mjs
+  function uppercaseEnglishLetters(value) {
+    return String(value ?? "").replace(/[a-z]/g, (letter) => letter.toUpperCase());
+  }
+
+  // src/inventory.mjs
+  var MS_PER_DAY = 24 * 60 * 60 * 1e3;
+  function calendarDayNumber(value) {
+    let year;
+    let month;
+    let day;
+    if (value instanceof Date) {
+      if (Number.isNaN(value.getTime())) {
+        throw new RangeError("Date must be valid.");
+      }
+      year = value.getFullYear();
+      month = value.getMonth() + 1;
+      day = value.getDate();
+    } else if (typeof value === "string") {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      if (!match) {
+        throw new RangeError("Date must use YYYY-MM-DD format.");
+      }
+      [, year, month, day] = match.map((part) => Number(part));
+    } else {
+      throw new RangeError("Date must be a Date object or YYYY-MM-DD string.");
+    }
+    const timestamp = Date.UTC(year, month - 1, day);
+    const normalized2 = new Date(timestamp);
+    if (normalized2.getUTCFullYear() !== year || normalized2.getUTCMonth() + 1 !== month || normalized2.getUTCDate() !== day) {
+      throw new RangeError("Date must be a real calendar date.");
+    }
+    return timestamp / MS_PER_DAY;
+  }
+  function calculateBatchBalance(batchId, transactions) {
+    return transactions.reduce((balance, transaction) => {
+      if (transaction.batchId !== batchId) return balance;
+      if (transaction.type === "inbound") return balance + transaction.quantity;
+      if (transaction.type === "outbound") return balance - transaction.quantity;
+      return balance;
+    }, 0);
+  }
+  function sortTransactionsForDisplay(transactions) {
+    return transactions.map((transaction, index) => ({ transaction, index })).sort((left, right) => right.transaction.date.localeCompare(left.transaction.date) || right.index - left.index).map(({ transaction }) => transaction);
+  }
+  function calculateLotBalance(materialId, lotNumber, batches, transactions) {
+    return batches.filter((batch) => batch.materialId === materialId && batch.lotNumber === lotNumber).reduce((total, batch) => total + calculateBatchBalance(batch.id, transactions), 0);
+  }
+  function calculateMaterialBalance(materialId, batches, transactions) {
+    return batches.filter((batch) => batch.materialId === materialId).reduce((total, batch) => total + calculateBatchBalance(batch.id, transactions), 0);
+  }
+  function searchBatches(query, materials, batches) {
+    const normalizedQuery = String(query ?? "").trim().toLocaleLowerCase();
+    if (!normalizedQuery) return [...batches];
+    const materialNames = new Map(materials.map((material) => [material.id, material.name]));
+    return batches.filter((batch) => [
+      materialNames.get(batch.materialId),
+      batch.lotNumber,
+      batch.testNumber
+    ].some((value) => String(value ?? "").toLocaleLowerCase().includes(normalizedQuery)));
+  }
+  function getExpiryState(expiryDate, today2 = /* @__PURE__ */ new Date()) {
+    const daysRemaining = calendarDayNumber(expiryDate) - calendarDayNumber(today2);
+    if (daysRemaining < 0) return { state: "expired", daysRemaining };
+    if (daysRemaining <= 30) return { state: "imminent", daysRemaining };
+    return { state: "normal", daysRemaining };
+  }
+  function validateOutbound(batch, currentBalance, quantity, today2 = /* @__PURE__ */ new Date()) {
+    if (batch.testStatus !== "\uC801\uD569") {
+      return { ok: false, reason: "test-status" };
+    }
+    if (getExpiryState(batch.expiryDate, today2).state === "expired") {
+      return { ok: false, reason: "expired" };
+    }
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return { ok: false, reason: "invalid-quantity" };
+    }
+    if (!Number.isFinite(currentBalance) || currentBalance < quantity) {
+      return { ok: false, reason: "insufficient-stock" };
+    }
+    return { ok: true };
+  }
+  function validateBatchDateOrder(batch) {
+    const receiptDay = calendarDayNumber(batch.receiptDate);
+    const expiryDay = calendarDayNumber(batch.expiryDate);
+    if (expiryDay < receiptDay) {
+      throw new RangeError("expiry-before-receipt");
+    }
+    if (batch.testRequestDate && batch.resultNotifiedDate) {
+      const requestDay = calendarDayNumber(batch.testRequestDate);
+      const resultDay = calendarDayNumber(batch.resultNotifiedDate);
+      if (resultDay < requestDay) {
+        throw new RangeError("result-before-request");
+      }
+    }
+  }
+  function recordInboundReceipt(state, batch, quantity, transactionId) {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new RangeError("Inbound quantity must be a positive integer.");
+    }
+    if (state.batches.some((existing) => existing.id === batch.id)) {
+      throw new RangeError("Receipt/test batch ID must be unique.");
+    }
+    const normalizedBatch = {
+      ...batch,
+      lotNumber: uppercaseEnglishLetters(String(batch.lotNumber ?? "").trim()),
+      testNumber: uppercaseEnglishLetters(String(batch.testNumber ?? "").trim())
+    };
+    validateBatchDateOrder(normalizedBatch);
+    return {
+      ...state,
+      batches: [...state.batches, normalizedBatch],
+      transactions: [...state.transactions, {
+        id: transactionId,
+        batchId: normalizedBatch.id,
+        type: "inbound",
+        quantity,
+        date: normalizedBatch.receiptDate
+      }]
+    };
+  }
+  function normalizeBatchIdentifiers(state) {
+    let changed = false;
+    const batches = state.batches.map((batch) => {
+      const lotNumber = uppercaseEnglishLetters(String(batch.lotNumber ?? "").trim());
+      const testNumber = uppercaseEnglishLetters(String(batch.testNumber ?? "").trim());
+      if (lotNumber === batch.lotNumber && testNumber === batch.testNumber) return batch;
+      changed = true;
+      return { ...batch, lotNumber, testNumber };
+    });
+    return changed ? { ...state, batches } : state;
+  }
+  function recordOutbound(state, batchId, quantity, transactionId, date, today2 = /* @__PURE__ */ new Date()) {
+    const batch = state.batches.find((item) => item.id === batchId);
+    if (!batch) return { ok: false, state, reason: "batch-not-found" };
+    try {
+      calendarDayNumber(date);
+    } catch {
+      return { ok: false, state, reason: "invalid-date" };
+    }
+    const balance = calculateBatchBalance(batchId, state.transactions);
+    const validation = validateOutbound(batch, balance, quantity, today2);
+    if (!validation.ok) return { ...validation, state };
+    return {
+      ok: true,
+      state: {
+        ...state,
+        transactions: [...state.transactions, {
+          id: transactionId,
+          batchId,
+          type: "outbound",
+          quantity,
+          date
+        }]
+      }
+    };
+  }
+  function registerMaterial(state, material) {
+    const normalized2 = {
+      ...material,
+      id: String(material.id ?? "").trim(),
+      name: String(material.name ?? "").trim(),
+      manufacturer: String(material.manufacturer ?? "").trim()
+    };
+    if (!normalized2.id || !normalized2.name || !normalized2.manufacturer) {
+      throw new RangeError("Material ID, name, and manufacturer are required.");
+    }
+    if (state.materials.some((item) => item.id === normalized2.id)) {
+      throw new RangeError("Material ID must be unique.");
+    }
+    const normalizedName = normalized2.name.toLocaleLowerCase();
+    const normalizedManufacturer = normalized2.manufacturer.toLocaleLowerCase();
+    if (state.materials.some((item) => item.name.trim().toLocaleLowerCase() === normalizedName && item.manufacturer.trim().toLocaleLowerCase() === normalizedManufacturer)) {
+      throw new RangeError("This material and manufacturer already exist.");
+    }
+    return { ...state, materials: [...state.materials, normalized2] };
+  }
+  function updateMaterial(state, materialId, changes) {
+    const existing = state.materials.find((material) => material.id === materialId);
+    if (!existing) throw new RangeError("Material was not found.");
+    if (Object.keys(changes).some((key) => !["name", "manufacturer"].includes(key))) {
+      throw new RangeError("Only material name and manufacturer can be edited.");
+    }
+    const updated = {
+      ...existing,
+      name: String(changes.name ?? existing.name).trim(),
+      manufacturer: String(changes.manufacturer ?? existing.manufacturer).trim()
+    };
+    if (!updated.name || !updated.manufacturer) {
+      throw new RangeError("Material name and manufacturer are required.");
+    }
+    const normalizedName = updated.name.toLocaleLowerCase();
+    const normalizedManufacturer = updated.manufacturer.toLocaleLowerCase();
+    if (state.materials.some((material) => material.id !== materialId && material.name.trim().toLocaleLowerCase() === normalizedName && material.manufacturer.trim().toLocaleLowerCase() === normalizedManufacturer)) {
+      throw new RangeError("This material and manufacturer already exist.");
+    }
+    return {
+      ...state,
+      materials: state.materials.map((material) => material.id === materialId ? updated : material)
+    };
+  }
+  var TEST_STATUSES = /* @__PURE__ */ new Set(["\uC758\uB8B0 \uC804", "\uC9C4\uD589 \uC911", "\uC801\uD569", "\uBD80\uC801\uD569"]);
+  var EDITABLE_BATCH_FIELDS = /* @__PURE__ */ new Set([
+    "materialId",
+    "lotNumber",
+    "testNumber",
+    "receiptDate",
+    "testRequestDate",
+    "resultNotifiedDate",
+    "expiryDate",
+    "testStatus"
+  ]);
+  function normalizeOptionalDate(value) {
+    const normalized2 = String(value ?? "").trim();
+    if (!normalized2) return null;
+    calendarDayNumber(normalized2);
+    return normalized2;
+  }
+  function updateBatch(state, batchId, changes) {
+    const existing = state.batches.find((batch2) => batch2.id === batchId);
+    if (!existing) throw new RangeError("Receipt/test batch was not found.");
+    if (Object.keys(changes).some((key) => !EDITABLE_BATCH_FIELDS.has(key))) {
+      throw new RangeError("Only receipt/test batch details can be edited.");
+    }
+    const batch = { ...existing, ...changes };
+    batch.materialId = String(batch.materialId ?? "").trim();
+    batch.lotNumber = uppercaseEnglishLetters(String(batch.lotNumber ?? "").trim());
+    batch.testNumber = uppercaseEnglishLetters(String(batch.testNumber ?? "").trim());
+    batch.receiptDate = String(batch.receiptDate ?? "").trim();
+    batch.expiryDate = String(batch.expiryDate ?? "").trim();
+    batch.testStatus = String(batch.testStatus ?? "").trim();
+    batch.testRequestDate = normalizeOptionalDate(batch.testRequestDate);
+    batch.resultNotifiedDate = normalizeOptionalDate(batch.resultNotifiedDate);
+    if (!state.materials.some((material) => material.id === batch.materialId)) {
+      throw new RangeError("Select a registered material.");
+    }
+    if (!batch.lotNumber || !batch.testNumber) {
+      throw new RangeError("Lot number and test number are required.");
+    }
+    if (!TEST_STATUSES.has(batch.testStatus)) {
+      throw new RangeError("Select a valid test status.");
+    }
+    calendarDayNumber(batch.receiptDate);
+    calendarDayNumber(batch.expiryDate);
+    validateBatchDateOrder(batch);
+    return {
+      ...state,
+      batches: state.batches.map((item) => item.id === batchId ? batch : item)
+    };
+  }
+  function editTransactionResult(state, reason) {
+    return { ok: false, state, reason };
+  }
+  function updateTransaction(state, transactionId, changes) {
+    const existing = state.transactions.find((transaction) => transaction.id === transactionId);
+    if (!existing) return editTransactionResult(state, "transaction-not-found");
+    if (!Number.isInteger(changes.quantity) || changes.quantity <= 0) {
+      return editTransactionResult(state, "invalid-quantity");
+    }
+    try {
+      calendarDayNumber(changes.date);
+    } catch {
+      return editTransactionResult(state, "invalid-date");
+    }
+    const transactions = state.transactions.map((transaction) => transaction.id === transactionId ? { ...transaction, quantity: changes.quantity, date: changes.date } : transaction);
+    if (calculateBatchBalance(existing.batchId, transactions) < 0) {
+      return editTransactionResult(state, "negative-stock");
+    }
+    return { ok: true, state: { ...state, transactions } };
+  }
+  function deleteTransaction(state, transactionId) {
+    const existing = state.transactions.find((transaction) => transaction.id === transactionId);
+    if (!existing) return editTransactionResult(state, "transaction-not-found");
+    const transactions = state.transactions.filter((transaction) => transaction.id !== transactionId);
+    if (calculateBatchBalance(existing.batchId, transactions) < 0) {
+      return editTransactionResult(state, "negative-stock");
+    }
+    const hasRemainingTransactions = transactions.some((transaction) => transaction.batchId === existing.batchId);
+    const batches = hasRemainingTransactions ? state.batches : state.batches.filter((batch) => batch.id !== existing.batchId);
+    return { ok: true, state: { ...state, transactions, batches } };
+  }
+  function buildBatchViewModel(batch, materials, batches, transactions, today2 = /* @__PURE__ */ new Date()) {
+    const material = materials.find((item) => item.id === batch.materialId) ?? null;
+    const balance = calculateBatchBalance(batch.id, transactions);
+    const expiry = getExpiryState(batch.expiryDate, today2);
+    return {
+      batch,
+      material,
+      balance,
+      lotBalance: calculateLotBalance(batch.materialId, batch.lotNumber, batches, transactions),
+      materialBalance: calculateMaterialBalance(batch.materialId, batches, transactions),
+      expiry,
+      canIssue: batch.testStatus === "\uC801\uD569" && expiry.state !== "expired" && balance > 0
+    };
+  }
+
+  // src/sample-data.mjs
+  function dateAtOffset(baseDate, dayOffset) {
+    const date = baseDate instanceof Date ? new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate()) : /* @__PURE__ */ new Date(`${baseDate}T00:00:00`);
+    if (Number.isNaN(date.getTime())) {
+      throw new RangeError("Base date must be valid.");
+    }
+    date.setDate(date.getDate() + dayOffset);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+  var SAMPLE_MATERIAL_NAMES = Object.freeze([
+    "Alpha Raw",
+    "Beta Raw",
+    "Gamma Raw",
+    "Delta Raw",
+    "Epsilon Raw",
+    "Zeta Raw",
+    "Eta Raw",
+    "Theta Raw",
+    "Iota Raw",
+    "Kappa Raw"
+  ]);
+  function makeBatch(today2, details) {
+    return {
+      id: details.id,
+      materialId: details.materialId,
+      lotNumber: details.lotNumber,
+      testNumber: details.testNumber,
+      receiptDate: dateAtOffset(today2, details.receiptOffset),
+      testRequestDate: dateAtOffset(today2, details.requestOffset),
+      resultNotifiedDate: details.resultOffset === null ? null : dateAtOffset(today2, details.resultOffset),
+      expiryDate: dateAtOffset(today2, details.expiryOffset),
+      testStatus: details.testStatus
+    };
+  }
+  function createSampleData(today2 = /* @__PURE__ */ new Date()) {
+    const materials = Array.from({ length: 10 }, (_, index) => {
+      const number = String(index + 1).padStart(2, "0");
+      return {
+        id: `material-${number}`,
+        name: SAMPLE_MATERIAL_NAMES[index],
+        manufacturer: `\uAC00\uC0C1 \uC81C\uC870\uC0AC ${number}`
+      };
+    });
+    const batches = [
+      makeBatch(today2, { id: "batch-001", materialId: "material-01", lotNumber: "LOT-A100", testNumber: "QC-101", receiptOffset: -210, requestOffset: -208, resultOffset: -200, expiryOffset: 15, testStatus: "\uC801\uD569" }),
+      makeBatch(today2, { id: "batch-002", materialId: "material-01", lotNumber: "LOT-A100", testNumber: "QC-148", receiptOffset: -202, requestOffset: -200, resultOffset: -195, expiryOffset: 90, testStatus: "\uC801\uD569" }),
+      makeBatch(today2, { id: "batch-003", materialId: "material-02", lotNumber: "LOT-B200", testNumber: "QC-202", receiptOffset: -180, requestOffset: -178, resultOffset: -170, expiryOffset: -1, testStatus: "\uC801\uD569" }),
+      makeBatch(today2, { id: "batch-004", materialId: "material-03", lotNumber: "LOT-C300", testNumber: "QC-303", receiptOffset: -120, requestOffset: -118, resultOffset: null, expiryOffset: 60, testStatus: "\uC758\uB8B0 \uC804" }),
+      makeBatch(today2, { id: "batch-005", materialId: "material-04", lotNumber: "LOT-D400", testNumber: "QC-404", receiptOffset: -90, requestOffset: -88, resultOffset: null, expiryOffset: 90, testStatus: "\uC9C4\uD589 \uC911" }),
+      makeBatch(today2, { id: "batch-006", materialId: "material-05", lotNumber: "LOT-E500", testNumber: "QC-505", receiptOffset: -70, requestOffset: -68, resultOffset: -60, expiryOffset: 120, testStatus: "\uBD80\uC801\uD569" }),
+      makeBatch(today2, { id: "batch-007", materialId: "material-06", lotNumber: "LOT-F600", testNumber: "QC-606", receiptOffset: -60, requestOffset: -58, resultOffset: -52, expiryOffset: 120, testStatus: "\uC801\uD569" }),
+      makeBatch(today2, { id: "batch-008", materialId: "material-07", lotNumber: "LOT-G700", testNumber: "QC-707", receiptOffset: -50, requestOffset: -48, resultOffset: -42, expiryOffset: 150, testStatus: "\uC801\uD569" }),
+      makeBatch(today2, { id: "batch-009", materialId: "material-08", lotNumber: "LOT-H800", testNumber: "QC-808", receiptOffset: -40, requestOffset: -38, resultOffset: -32, expiryOffset: 180, testStatus: "\uC801\uD569" }),
+      makeBatch(today2, { id: "batch-010", materialId: "material-09", lotNumber: "LOT-I900", testNumber: "QC-909", receiptOffset: -30, requestOffset: -28, resultOffset: -22, expiryOffset: 210, testStatus: "\uC801\uD569" }),
+      makeBatch(today2, { id: "batch-011", materialId: "material-10", lotNumber: "LOT-J1000", testNumber: "QC-1001", receiptOffset: -20, requestOffset: -18, resultOffset: -12, expiryOffset: 240, testStatus: "\uC801\uD569" })
+    ];
+    const inboundQuantities = [60, 40, 100, 75, 45, 20, 80, 55, 35, 90, 25];
+    const transactions = batches.map((batch, index) => ({
+      id: `inbound-${String(index + 1).padStart(3, "0")}`,
+      batchId: batch.id,
+      type: "inbound",
+      quantity: inboundQuantities[index],
+      date: batch.receiptDate
+    }));
+    return { materials, batches, transactions };
+  }
+
+  // src/outbound-choices.mjs
+  function buildOutboundChoiceLabel(view) {
+    return `${view.material?.name ?? "\uC6D0\uB8CC"} \xB7 ${view.batch.lotNumber} \xB7 ${view.batch.testNumber} \xB7 ${view.batch.receiptDate} \xB7 \uC794\uC5EC ${view.balance}\uAC1C`;
+  }
+  function filterChoiceLabels(labels, query) {
+    const normalizedQuery = String(query ?? "").trim().toLocaleLowerCase();
+    if (!normalizedQuery) return [...labels];
+    return labels.filter((label) => String(label).toLocaleLowerCase().includes(normalizedQuery));
+  }
+  function resolveOutboundChoice(choice, eligibleViews) {
+    const matches = eligibleViews.filter((view) => buildOutboundChoiceLabel(view) === choice);
+    return matches.length === 1 ? matches[0].batch.id : null;
+  }
+
+  // src/date-inputs.mjs
+  function getLinkedDateMinimumUpdate(fieldName, value) {
+    if (fieldName === "receiptDate") {
+      return { targetName: "expiryDate", min: String(value ?? "") };
+    }
+    if (fieldName === "testRequestDate") {
+      return { targetName: "resultNotifiedDate", min: String(value ?? "") };
+    }
+    return null;
+  }
+
+  // src/storage.mjs
+  var APP_STORAGE_KEY = "rawmaterial-hub-state-v1";
+  var LEGACY_SAMPLE_NAME = /^가상\s*원료\s*\d{1,2}$/;
+  function copyState(state) {
+    return JSON.parse(JSON.stringify(state));
+  }
+  function isAppState(value) {
+    return value !== null && typeof value === "object" && Array.isArray(value.materials) && Array.isArray(value.batches) && Array.isArray(value.transactions);
+  }
+  function migrateLegacySampleNames(state) {
+    let changed = false;
+    const materials = state.materials.map((material) => {
+      const match = /^material-(\d{2})$/.exec(material.id);
+      const sampleName = match ? SAMPLE_MATERIAL_NAMES[Number(match[1]) - 1] : null;
+      if (!sampleName || typeof material.name !== "string" || !LEGACY_SAMPLE_NAME.test(material.name.trim())) {
+        return material;
+      }
+      changed = true;
+      return { ...material, name: sampleName };
+    });
+    return changed ? { ...state, materials } : state;
+  }
+  function removeOrphanedBatches(state) {
+    const batchesWithTransactions = new Set(state.transactions.map((transaction) => transaction.batchId));
+    const batches = state.batches.filter((batch) => batchesWithTransactions.has(batch.id));
+    return batches.length === state.batches.length ? state : { ...state, batches };
+  }
+  function saveAppState(state, storage) {
+    storage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
+  }
+  function loadAppState(storage, seedState) {
+    const saved = storage.getItem(APP_STORAGE_KEY);
+    if (saved !== null) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (isAppState(parsed)) {
+          const migrated = removeOrphanedBatches(migrateLegacySampleNames(parsed));
+          if (migrated !== parsed) saveAppState(migrated, storage);
+          return migrated;
+        }
+      } catch {
+      }
+    }
+    const seededState = copyState(seedState);
+    saveAppState(seededState, storage);
+    return seededState;
+  }
+
+  // src/import-data.mjs
+  var IMPORT_HEADERS = Object.freeze([
+    "\uC6D0\uB8CC\uBA85",
+    "\uC81C\uC870\uC0AC",
+    "\uB85C\uD2B8\uBC88\uD638",
+    "\uC2DC\uD5D8\uBC88\uD638",
+    "\uC785\uACE0\uC77C",
+    "\uC720\uD6A8\uAE30\uAC04",
+    "\uC2DC\uD5D8 \uC758\uB8B0\uC77C",
+    "\uACB0\uACFC \uD1B5\uBCF4\uC77C",
+    "\uC2DC\uD5D8 \uC0C1\uD0DC",
+    "\uC785\uACE0 \uC218\uB7C9"
+  ]);
+  var REQUIRED_HEADERS = IMPORT_HEADERS.filter((header) => !["\uC2DC\uD5D8 \uC758\uB8B0\uC77C", "\uACB0\uACFC \uD1B5\uBCF4\uC77C"].includes(header));
+  var TEST_STATUSES2 = /* @__PURE__ */ new Set(["\uC758\uB8B0 \uC804", "\uC9C4\uD589 \uC911", "\uC801\uD569", "\uBD80\uC801\uD569"]);
+  var MAX_IMPORT_BYTES = 15 * 1024 * 1024;
+  var MAX_XLSX_ENTRY_BYTES = 40 * 1024 * 1024;
+  var MAX_XLSX_TOTAL_BYTES = 60 * 1024 * 1024;
+  var MAX_IMPORT_ROWS = 5e3;
+  function recordsFromMatrix(matrix) {
+    if (!Array.isArray(matrix) || matrix.length === 0) throw new Error("\uC5D1\uC140/CSV\uC5D0 \uD5E4\uB354 \uD589\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+    if (matrix.length - 1 > MAX_IMPORT_ROWS) throw new Error("\uD55C \uBC88\uC5D0 \uCD5C\uB300 5,000\uD589\uAE4C\uC9C0 \uAC00\uC838\uC62C \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uD30C\uC77C\uC744 \uB098\uB204\uC5B4 \uAC00\uC838\uC624\uC138\uC694.");
+    const headers = matrix[0].map((value) => String(value ?? "").trim());
+    const positions = /* @__PURE__ */ new Map();
+    headers.forEach((header, index) => {
+      if (!header) return;
+      if (positions.has(header)) throw new Error(`\uC5F4 \uC774\uB984 '${header}'\uC774(\uAC00) \uC911\uBCF5\uB418\uC5C8\uC2B5\uB2C8\uB2E4.`);
+      positions.set(header, index);
+    });
+    const missing = REQUIRED_HEADERS.filter((header) => !positions.has(header));
+    if (missing.length) throw new Error(`\uD544\uC218 \uC5F4\uC774 \uC5C6\uC2B5\uB2C8\uB2E4: ${missing.join(", ")}`);
+    return matrix.slice(1).map((cells, rowIndex) => ({ cells, rowNumber: rowIndex + 2 })).filter(({ cells }) => cells.some((value) => String(value ?? "").trim() !== "")).map(({ cells, rowNumber }) => {
+      const record = { \uD589: rowNumber };
+      for (const header of IMPORT_HEADERS) {
+        const index = positions.get(header);
+        record[header] = index === void 0 ? "" : String(cells[index] ?? "").trim();
+      }
+      return record;
+    });
+  }
+  function parseCsvText(text) {
+    const source = String(text ?? "").replace(/^\uFEFF/, "");
+    const matrix = [];
+    let row = [];
+    let field = "";
+    let quoted = false;
+    for (let index = 0; index < source.length; index += 1) {
+      const char = source[index];
+      if (quoted) {
+        if (char === '"' && source[index + 1] === '"') {
+          field += '"';
+          index += 1;
+        } else if (char === '"') {
+          quoted = false;
+        } else {
+          field += char;
+        }
+        continue;
+      }
+      if (char === '"' && field.length === 0) {
+        quoted = true;
+      } else if (char === ",") {
+        row.push(field);
+        field = "";
+      } else if (char === "\n" || char === "\r") {
+        if (char === "\r" && source[index + 1] === "\n") index += 1;
+        row.push(field);
+        matrix.push(row);
+        row = [];
+        field = "";
+      } else {
+        field += char;
+      }
+    }
+    if (quoted) throw new Error("CSV\uC758 \uB530\uC634\uD45C\uAC00 \uB2EB\uD788\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.");
+    if (field.length || row.length) {
+      row.push(field);
+      matrix.push(row);
+    }
+    return recordsFromMatrix(matrix);
+  }
+  function readUint16(view, offset) {
+    if (offset + 2 > view.byteLength) throw new Error("\uC190\uC0C1\uB41C XLSX \uD30C\uC77C\uC785\uB2C8\uB2E4.");
+    return view.getUint16(offset, true);
+  }
+  function readUint32(view, offset) {
+    if (offset + 4 > view.byteLength) throw new Error("\uC190\uC0C1\uB41C XLSX \uD30C\uC77C\uC785\uB2C8\uB2E4.");
+    return view.getUint32(offset, true);
+  }
+  function findEndOfCentralDirectory(view) {
+    const minimum = Math.max(0, view.byteLength - 65557);
+    for (let offset = view.byteLength - 22; offset >= minimum; offset -= 1) {
+      if (readUint32(view, offset) === 101010256) return offset;
+    }
+    throw new Error("\uC62C\uBC14\uB978 XLSX \uD30C\uC77C\uC774 \uC544\uB2D9\uB2C8\uB2E4.");
+  }
+  async function inflateRaw(bytes, expectedSize) {
+    if (typeof DecompressionStream !== "function") throw new Error("\uC774 \uBE0C\uB77C\uC6B0\uC800\uB294 XLSX \uC555\uCD95 \uD574\uC81C\uB97C \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uCD5C\uC2E0 Chrome \uB610\uB294 Edge\uB97C \uC0AC\uC6A9\uD558\uC138\uC694.");
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    const reader = stream.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_XLSX_ENTRY_BYTES || total > expectedSize) {
+        await reader.cancel();
+        throw new Error("XLSX \uC555\uCD95 \uD574\uC81C \uD06C\uAE30\uAC00 \uC120\uC5B8\uB41C \uC548\uC804 \uD55C\uB3C4\uB97C \uCD08\uACFC\uD588\uC2B5\uB2C8\uB2E4. \uD30C\uC77C\uC774 \uC190\uC0C1\uB418\uC5C8\uAC70\uB098 \uBE44\uC815\uC0C1\uC801\uC73C\uB85C \uC555\uCD95\uB418\uC5C8\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4.");
+      }
+      chunks.push(value);
+    }
+    if (total !== expectedSize) throw new Error("XLSX \uB0B4\uBD80 \uD30C\uC77C\uC758 \uC2E4\uC81C \uD06C\uAE30\uAC00 ZIP \uAE30\uB85D\uACFC \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.");
+    const result = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      result.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return result;
+  }
+  async function unzipEntries(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const endOffset = findEndOfCentralDirectory(view);
+    const totalEntries = readUint16(view, endOffset + 10);
+    let cursor = readUint32(view, endOffset + 16);
+    const entries = /* @__PURE__ */ new Map();
+    let totalUncompressedBytes = 0;
+    for (let index = 0; index < totalEntries; index += 1) {
+      if (readUint32(view, cursor) !== 33639248) throw new Error("\uC190\uC0C1\uB41C XLSX \uD30C\uC77C\uC785\uB2C8\uB2E4.");
+      const method = readUint16(view, cursor + 10);
+      const compressedSize = readUint32(view, cursor + 20);
+      const uncompressedSize = readUint32(view, cursor + 24);
+      if (uncompressedSize > MAX_XLSX_ENTRY_BYTES) throw new Error("XLSX \uB0B4\uBD80 \uD30C\uC77C\uC774 \uB108\uBB34 \uD07D\uB2C8\uB2E4. \uC774\uBBF8\uC9C0\uB97C \uC81C\uAC70\uD558\uAC70\uB098 \uD30C\uC77C\uC744 \uB098\uB204\uC5B4 \uAC00\uC838\uC624\uC138\uC694.");
+      totalUncompressedBytes += uncompressedSize;
+      if (totalUncompressedBytes > MAX_XLSX_TOTAL_BYTES) throw new Error("XLSX \uC555\uCD95 \uD574\uC81C \uD06C\uAE30\uAC00 \uC548\uC804 \uD55C\uB3C4\uB97C \uB118\uC5C8\uC2B5\uB2C8\uB2E4. \uD30C\uC77C\uC744 \uB098\uB204\uC5B4 \uAC00\uC838\uC624\uC138\uC694.");
+      const filenameLength = readUint16(view, cursor + 28);
+      const extraLength = readUint16(view, cursor + 30);
+      const commentLength = readUint16(view, cursor + 32);
+      const localOffset = readUint32(view, cursor + 42);
+      const filename = new TextDecoder().decode(bytes.subarray(cursor + 46, cursor + 46 + filenameLength));
+      if (readUint32(view, localOffset) !== 67324752) throw new Error("\uC190\uC0C1\uB41C XLSX \uD30C\uC77C\uC785\uB2C8\uB2E4.");
+      const localNameLength = readUint16(view, localOffset + 26);
+      const localExtraLength = readUint16(view, localOffset + 28);
+      const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+      if (dataOffset + compressedSize > bytes.length) throw new Error("\uC190\uC0C1\uB41C XLSX \uD30C\uC77C\uC785\uB2C8\uB2E4.");
+      const compressed = bytes.subarray(dataOffset, dataOffset + compressedSize);
+      let content;
+      if (method === 0) content = compressed;
+      else if (method === 8) content = await inflateRaw(compressed, uncompressedSize);
+      else throw new Error(`\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 XLSX \uC555\uCD95 \uBC29\uC2DD\uC785\uB2C8\uB2E4: ${method}`);
+      if (content.byteLength !== uncompressedSize) throw new Error("XLSX \uB0B4\uBD80 \uD30C\uC77C\uC758 \uC2E4\uC81C \uD06C\uAE30\uAC00 ZIP \uAE30\uB85D\uACFC \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.");
+      entries.set(filename, new TextDecoder().decode(content));
+      cursor += 46 + filenameLength + extraLength + commentLength;
+    }
+    return entries;
+  }
+  function decodeXml(value) {
+    return value.replace(/&#x([\da-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16))).replace(/&#(\d+);/g, (_, decimal) => String.fromCodePoint(Number(decimal))).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  }
+  function xmlAttribute(attributes, name) {
+    const match = new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes);
+    return match ? decodeXml(match[1]) : "";
+  }
+  function columnIndex(reference) {
+    const letters = /^[A-Z]+/i.exec(reference)?.[0]?.toUpperCase() ?? "";
+    let index = 0;
+    for (const letter of letters) index = index * 26 + letter.charCodeAt(0) - 64;
+    return index - 1;
+  }
+  function sharedStringsFromXml(xml = "") {
+    return [...xml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(([, item]) => [...item.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(([, text]) => decodeXml(text)).join(""));
+  }
+  function dateStyleIndexes(xml = "") {
+    const customFormats = new Map([...xml.matchAll(/<numFmt\b([^>]*)\/?\s*>/g)].map(([, attrs]) => [
+      Number(xmlAttribute(attrs, "numFmtId")),
+      xmlAttribute(attrs, "formatCode")
+    ]));
+    const xfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(xml)?.[1] ?? "";
+    return [...xfs.matchAll(/<xf\b([^>]*)\/?\s*>/g)].map(([, attrs]) => {
+      const id = Number(xmlAttribute(attrs, "numFmtId"));
+      const format = customFormats.get(id) ?? "";
+      return id >= 14 && id <= 22 || id >= 45 && id <= 47 || /[dmy]/i.test(format.replace(/"[^"]*"|\\./g, ""));
+    });
+  }
+  function excelSerialDate(value) {
+    const serial = Number(value);
+    if (!Number.isFinite(serial) || serial < 1) return value;
+    const date = new Date(Date.UTC(1899, 11, 30) + Math.floor(serial) * 864e5);
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+  }
+  function worksheetMatrix(xml, sharedStrings, dateStyles) {
+    const rows = [];
+    for (const [, rowXml] of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row = [];
+      for (const [, attrs, body = ""] of rowXml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const index = columnIndex(xmlAttribute(attrs, "r"));
+        if (index < 0) continue;
+        const type = xmlAttribute(attrs, "t");
+        const style = Number(xmlAttribute(attrs, "s") || 0);
+        const value = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(body)?.[1] ?? "";
+        let cell = "";
+        if (type === "s") cell = sharedStrings[Number(value)] ?? "";
+        else if (type === "inlineStr") cell = [...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(([, text]) => decodeXml(text)).join("");
+        else if (type === "b") cell = value === "1" ? "TRUE" : "FALSE";
+        else if (value && dateStyles[style]) cell = excelSerialDate(value);
+        else cell = decodeXml(value);
+        row[index] = cell;
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  function xmlTagAttributes(xml, tagName, index = 0) {
+    const start = xml.indexOf(`<${tagName}`, index);
+    if (start < 0) return null;
+    const end = xml.indexOf(">", start);
+    return end < 0 ? null : xml.slice(start + tagName.length + 1, end);
+  }
+  function firstWorksheetPath(entries) {
+    const workbookXml = entries.get("xl/workbook.xml") ?? "";
+    const sheetsStart = workbookXml.indexOf("<sheets");
+    const sheetsEnd = sheetsStart < 0 ? -1 : workbookXml.indexOf(">", sheetsStart);
+    const firstSheet = sheetsEnd < 0 ? null : xmlTagAttributes(workbookXml, "sheet", sheetsEnd + 1);
+    const relationshipId = firstSheet ? xmlAttribute(firstSheet, "r:id") : "";
+    const relations = entries.get("xl/_rels/workbook.xml.rels") ?? "";
+    let cursor = 0;
+    let target = "";
+    while (cursor < relations.length) {
+      const attrs = xmlTagAttributes(relations, "Relationship", cursor);
+      if (!attrs) break;
+      const start = relations.indexOf("<Relationship", cursor);
+      cursor = relations.indexOf(">", start) + 1;
+      if (xmlAttribute(attrs, "Id") === relationshipId) {
+        target = xmlAttribute(attrs, "Target");
+        break;
+      }
+    }
+    if (!target) return null;
+    const rawPath = target.startsWith("/") ? target.slice(1) : `xl/${target}`;
+    const normalized2 = [];
+    for (const segment of rawPath.split("/")) {
+      if (segment === "..") normalized2.pop();
+      else if (segment && segment !== ".") normalized2.push(segment);
+    }
+    return normalized2.join("/");
+  }
+  async function parseXlsxBuffer(buffer) {
+    const entries = await unzipEntries(buffer);
+    const sheetName = firstWorksheetPath(entries) ?? [...entries.keys()].filter((name) => name.startsWith("xl/worksheets/sheet") && name.endsWith(".xml")).sort()[0];
+    if (!sheetName || !entries.has(sheetName)) throw new Error("XLSX \uC548\uC5D0\uC11C \uCCAB \uBC88\uC9F8 \uC2DC\uD2B8\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.");
+    const sharedStrings = sharedStringsFromXml(entries.get("xl/sharedStrings.xml"));
+    const styles = dateStyleIndexes(entries.get("xl/styles.xml"));
+    return recordsFromMatrix(worksheetMatrix(entries.get(sheetName), sharedStrings, styles));
+  }
+  async function parseSpreadsheetFile(file) {
+    const name = String(file?.name ?? "").toLocaleLowerCase();
+    if (!name.endsWith(".csv") && !name.endsWith(".xlsx")) {
+      throw new Error("\uC9C0\uC6D0 \uD615\uC2DD\uC740 .xlsx \uB610\uB294 UTF-8 .csv\uC785\uB2C8\uB2E4.");
+    }
+    if (Number(file.size) > MAX_IMPORT_BYTES) throw new Error("\uD30C\uC77C\uC774 15 MB\uB97C \uCD08\uACFC\uD569\uB2C8\uB2E4. 15 MB \uC774\uD558 \uD30C\uC77C\uB85C \uB098\uB204\uC5B4 \uAC00\uC838\uC624\uC138\uC694.");
+    if (name.endsWith(".csv")) return parseCsvText(await file.text());
+    return parseXlsxBuffer(await file.arrayBuffer());
+  }
+  function normalized(value) {
+    return String(value ?? "").trim().toLocaleLowerCase();
+  }
+  function validDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const date = /* @__PURE__ */ new Date(0);
+    date.setUTCHours(0, 0, 0, 0);
+    date.setUTCFullYear(year, month - 1, day);
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  }
+  function batchKey(materialName, manufacturer, lot, test, receiptDate) {
+    return [materialName, manufacturer, lot, test, receiptDate].map(normalized).join("");
+  }
+  function validateImportRows(state, rows) {
+    if (!Array.isArray(rows) || rows.length === 0) throw new Error("\uAC00\uC838\uC62C \uB370\uC774\uD130 \uD589\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+    const knownKeys = new Set(state.batches.map((batch) => {
+      const material = state.materials.find((item) => item.id === batch.materialId);
+      return material && batchKey(material.name, material.manufacturer, batch.lotNumber, batch.testNumber, batch.receiptDate);
+    }).filter(Boolean));
+    const seen = /* @__PURE__ */ new Set();
+    const errors = [];
+    const prepared = [];
+    rows.forEach((row, index) => {
+      const rowNumber = Number(row.\uD589) || index + 2;
+      const record = Object.fromEntries(IMPORT_HEADERS.map((header) => [header, String(row[header] ?? "").trim()]));
+      const missing = REQUIRED_HEADERS.filter((header) => !record[header]);
+      if (missing.length) errors.push(`${rowNumber}\uD589: \uD544\uC218 \uAC12 \uB204\uB77D (${missing.join(", ")})`);
+      for (const header of ["\uC785\uACE0\uC77C", "\uC720\uD6A8\uAE30\uAC04", "\uC2DC\uD5D8 \uC758\uB8B0\uC77C", "\uACB0\uACFC \uD1B5\uBCF4\uC77C"]) {
+        if (record[header] && !validDate(record[header])) errors.push(`${rowNumber}\uD589: ${header}\uC740(\uB294) YYYY-MM-DD \uD615\uC2DD\uC758 \uC720\uD6A8\uD55C \uB0A0\uC9DC\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
+      }
+      if (record["\uC785\uACE0\uC77C"] && record["\uC720\uD6A8\uAE30\uAC04"] && validDate(record["\uC785\uACE0\uC77C"]) && validDate(record["\uC720\uD6A8\uAE30\uAC04"]) && record["\uC720\uD6A8\uAE30\uAC04"] < record["\uC785\uACE0\uC77C"]) errors.push(`${rowNumber}\uD589: \uC720\uD6A8\uAE30\uAC04\uC740 \uC785\uACE0\uC77C\uBCF4\uB2E4 \uBE60\uB97C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.`);
+      if (record["\uC2DC\uD5D8 \uC758\uB8B0\uC77C"] && record["\uACB0\uACFC \uD1B5\uBCF4\uC77C"] && validDate(record["\uC2DC\uD5D8 \uC758\uB8B0\uC77C"]) && validDate(record["\uACB0\uACFC \uD1B5\uBCF4\uC77C"]) && record["\uACB0\uACFC \uD1B5\uBCF4\uC77C"] < record["\uC2DC\uD5D8 \uC758\uB8B0\uC77C"]) errors.push(`${rowNumber}\uD589: \uACB0\uACFC \uD1B5\uBCF4\uC77C\uC740 \uC2DC\uD5D8 \uC758\uB8B0\uC77C\uBCF4\uB2E4 \uBE60\uB97C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.`);
+      if (record["\uC2DC\uD5D8 \uC0C1\uD0DC"] && !TEST_STATUSES2.has(record["\uC2DC\uD5D8 \uC0C1\uD0DC"])) errors.push(`${rowNumber}\uD589: \uC54C \uC218 \uC5C6\uB294 \uC2DC\uD5D8 \uC0C1\uD0DC '${record["\uC2DC\uD5D8 \uC0C1\uD0DC"]}'\uC785\uB2C8\uB2E4.`);
+      if (record["\uC785\uACE0 \uC218\uB7C9"] && !/^\d+$/.test(record["\uC785\uACE0 \uC218\uB7C9"])) errors.push(`${rowNumber}\uD589: \uC785\uACE0 \uC218\uB7C9\uC740 \uC591\uC758 \uC815\uC218\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
+      if (record["\uC785\uACE0 \uC218\uB7C9"] && (!Number.isSafeInteger(Number(record["\uC785\uACE0 \uC218\uB7C9"])) || Number(record["\uC785\uACE0 \uC218\uB7C9"]) <= 0)) {
+        errors.push(`${rowNumber}\uD589: \uC785\uACE0 \uC218\uB7C9\uC740 1 \uC774\uC0C1\uC758 \uC548\uC804\uD55C \uC815\uC218\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
+      }
+      if (record.\uC6D0\uB8CC\uBA85 && record.\uC81C\uC870\uC0AC && record.\uB85C\uD2B8\uBC88\uD638 && record.\uC2DC\uD5D8\uBC88\uD638 && record.\uC785\uACE0\uC77C) {
+        const key = batchKey(record.\uC6D0\uB8CC\uBA85, record.\uC81C\uC870\uC0AC, record.\uB85C\uD2B8\uBC88\uD638, record.\uC2DC\uD5D8\uBC88\uD638, record.\uC785\uACE0\uC77C);
+        if (seen.has(key) || knownKeys.has(key)) errors.push(`${rowNumber}\uD589: \uB3D9\uC77C\uD55C \uC6D0\uB8CC\xB7\uC81C\uC870\uC0AC\xB7\uB85C\uD2B8\xB7\uC2DC\uD5D8\uBC88\uD638\xB7\uC785\uACE0\uC77C \uC870\uD569\uC774 \uC911\uBCF5\uB418\uC5C8\uC2B5\uB2C8\uB2E4.`);
+        seen.add(key);
+      }
+      prepared.push(record);
+    });
+    if (errors.length) {
+      const error = new Error(`\uAC00\uC838\uC624\uAE30\uB97C \uCDE8\uC18C\uD588\uC2B5\uB2C8\uB2E4. ${errors.join(" ")}`);
+      error.validationErrors = errors;
+      throw error;
+    }
+    return prepared;
+  }
+  function applyImportRows(state, rows, createId2) {
+    const prepared = validateImportRows(state, rows);
+    let next = state;
+    for (const row of prepared) {
+      let material = next.materials.find((item) => normalized(item.name) === normalized(row.\uC6D0\uB8CC\uBA85) && normalized(item.manufacturer) === normalized(row.\uC81C\uC870\uC0AC));
+      if (!material) {
+        material = { id: createId2("material"), name: row.\uC6D0\uB8CC\uBA85, manufacturer: row.\uC81C\uC870\uC0AC };
+        next = { ...next, materials: [...next.materials, material] };
+      }
+      next = recordInboundReceipt(next, {
+        id: createId2("batch"),
+        materialId: material.id,
+        lotNumber: row.\uB85C\uD2B8\uBC88\uD638,
+        testNumber: row.\uC2DC\uD5D8\uBC88\uD638,
+        receiptDate: row.\uC785\uACE0\uC77C,
+        expiryDate: row.\uC720\uD6A8\uAE30\uAC04,
+        testRequestDate: row["\uC2DC\uD5D8 \uC758\uB8B0\uC77C"] || null,
+        resultNotifiedDate: row["\uACB0\uACFC \uD1B5\uBCF4\uC77C"] || null,
+        testStatus: row["\uC2DC\uD5D8 \uC0C1\uD0DC"]
+      }, Number(row["\uC785\uACE0 \uC218\uB7C9"]), createId2("transaction"));
+    }
+    return { state: next, importedCount: prepared.length };
+  }
+
+  // src/batch-filters.mjs
+  function filterBatchViews(views, { testStatus = "all", expiryStatus = "all" } = {}) {
+    return views.filter(({ batch, expiry }) => (testStatus === "all" || batch.testStatus === testStatus) && (expiryStatus === "all" || expiry.state === expiryStatus));
+  }
+
+  // src/app.mjs
+  var sampleData = createSampleData();
+  var loadedAppState = loadAppState(window.localStorage, sampleData);
+  var appState = normalizeBatchIdentifiers(loadedAppState);
+  if (appState !== loadedAppState) saveAppState(appState, window.localStorage);
+  var elements = {
+    inboundForm: document.querySelector("#inbound-form"),
+    outboundForm: document.querySelector("#outbound-form"),
+    inboundDialog: document.querySelector("#inbound-dialog"),
+    outboundDialog: document.querySelector("#outbound-dialog"),
+    importDialog: document.querySelector("#import-dialog"),
+    openInboundDialog: document.querySelector("#open-inbound-dialog"),
+    openOutboundDialog: document.querySelector("#open-outbound-dialog"),
+    openImportDialog: document.querySelector("#open-import-dialog"),
+    sidebar: document.querySelector("#sidebar"),
+    sidebarContent: document.querySelector("#sidebar-content"),
+    sidebarToggle: document.querySelector("#sidebar-toggle"),
+    materialSearch: document.querySelector("#material-search"),
+    materialSuggestionField: document.querySelector("#material-suggestion-field"),
+    materialSuggestionMenu: document.querySelector("#material-suggestion-menu"),
+    materialSuggestions: document.querySelector("#material-suggestions"),
+    materialOptions: document.querySelector("#material-options"),
+    openMaterialDialog: document.querySelector("#open-material-dialog"),
+    openMaterialsDialog: document.querySelector("#open-materials-dialog"),
+    materialDialog: document.querySelector("#material-dialog"),
+    materialForm: document.querySelector("#material-form"),
+    materialDialogTitle: document.querySelector("#material-dialog-title"),
+    materialSubmitButton: document.querySelector("#material-submit-button"),
+    materialsDialog: document.querySelector("#materials-dialog"),
+    materialsManagementSearch: document.querySelector("#materials-management-search"),
+    materialsRows: document.querySelector("#materials-rows"),
+    batchDialog: document.querySelector("#batch-dialog"),
+    batchForm: document.querySelector("#batch-form"),
+    transactionDialog: document.querySelector("#transaction-dialog"),
+    transactionForm: document.querySelector("#transaction-form"),
+    transactionContext: document.querySelector("#transaction-context"),
+    receiptDate: document.querySelector("#receipt-date"),
+    outboundDate: document.querySelector("#outbound-date"),
+    outboundBatchSearch: document.querySelector("#outbound-batch-search"),
+    outboundSuggestionField: document.querySelector("#outbound-suggestion-field"),
+    outboundSuggestionMenu: document.querySelector("#outbound-suggestion-menu"),
+    outboundSuggestions: document.querySelector("#outbound-suggestions"),
+    outboundHint: document.querySelector("#outbound-hint"),
+    feedback: document.querySelector("#feedback"),
+    batchRows: document.querySelector("#batch-rows"),
+    aggregateRows: document.querySelector("#aggregate-rows"),
+    batchSearch: document.querySelector("#batch-search"),
+    testStatusFilter: document.querySelector("#test-status-filter"),
+    expiryStatusFilter: document.querySelector("#expiry-status-filter"),
+    resetBatchFilters: document.querySelector("#reset-batch-filters"),
+    searchResultsCount: document.querySelector("#search-results-count"),
+    transactionRows: document.querySelector("#transaction-rows"),
+    importFile: document.querySelector("#import-file"),
+    importPreview: document.querySelector("#import-preview"),
+    importSubmit: document.querySelector("#import-submit"),
+    summaryMaterials: document.querySelector("#summary-materials"),
+    summaryBatches: document.querySelector("#summary-batches"),
+    summaryStock: document.querySelector("#summary-stock")
+  };
+  function localDateString(date = /* @__PURE__ */ new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+  function createId(prefix) {
+    const suffix = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    return `${prefix}-${suffix}`;
+  }
+  function showFeedback(message, kind = "success") {
+    elements.feedback.textContent = message;
+    elements.feedback.dataset.kind = kind;
+  }
+  function syncBatchDateMinimums(form, changedField = null) {
+    const fieldsToSync = changedField ? [changedField] : ["receiptDate", "testRequestDate"];
+    for (const fieldName of fieldsToSync) {
+      const source = form.elements.namedItem(fieldName);
+      const update = getLinkedDateMinimumUpdate(fieldName, source?.value);
+      if (!update) continue;
+      const target = form.elements.namedItem(update.targetName);
+      if (target.min !== update.min) target.min = update.min;
+    }
+  }
+  function batchDateIssue(form) {
+    const receiptDate = form.elements.namedItem("receiptDate").value;
+    const expiryDate = form.elements.namedItem("expiryDate").value;
+    if (receiptDate && expiryDate && expiryDate < receiptDate) return "expiry-before-receipt";
+    const testRequestDate = form.elements.namedItem("testRequestDate").value;
+    const resultNotifiedDate = form.elements.namedItem("resultNotifiedDate").value;
+    if (testRequestDate && resultNotifiedDate && resultNotifiedDate < testRequestDate) {
+      return "result-before-request";
+    }
+    return null;
+  }
+  function batchDateMessage(reason) {
+    const messages = {
+      "expiry-before-receipt": "\uC720\uD6A8\uAE30\uAC04\uC740 \uC785\uACE0\uC77C\uACFC \uAC19\uAC70\uB098 \uC774\uD6C4 \uB0A0\uC9DC\uB85C \uC785\uB825\uD558\uC138\uC694.",
+      "result-before-request": "\uACB0\uACFC \uD1B5\uBCF4\uC77C\uC740 \uC2DC\uD5D8 \uC758\uB8B0\uC77C\uACFC \uAC19\uAC70\uB098 \uC774\uD6C4 \uB0A0\uC9DC\uB85C \uC785\uB825\uD558\uC138\uC694."
+    };
+    return messages[reason] ?? "\uB0A0\uC9DC\uB97C \uD655\uC778\uD574 \uC8FC\uC138\uC694.";
+  }
+  function batchErrorMessage(error, fallback) {
+    const reason = error instanceof Error ? error.message : "";
+    if (reason === "expiry-before-receipt" || reason === "result-before-request") {
+      return batchDateMessage(reason);
+    }
+    if (reason === "Date must use YYYY-MM-DD format.") return "\uB0A0\uC9DC\uC758 \uC5F0\uB3C4\uB294 \uB124 \uC790\uB9AC\uB85C \uC785\uB825\uD558\uC138\uC694.";
+    if (reason === "Date must be a real calendar date.") return "\uC2E4\uC81C \uB0A0\uC9DC\uB97C \uC785\uB825\uD558\uC138\uC694.";
+    return reason || fallback;
+  }
+  function handleBatchDateInput(event) {
+    const form = event.currentTarget;
+    syncBatchDateMinimums(form, event.target.name);
+    const issue = batchDateIssue(form);
+    if (issue) {
+      showFeedback(batchDateMessage(issue), "error");
+      return;
+    }
+    if ([batchDateMessage("expiry-before-receipt"), batchDateMessage("result-before-request")].includes(elements.feedback.textContent)) {
+      elements.feedback.textContent = "";
+      elements.feedback.dataset.kind = "success";
+    }
+  }
+  function handleIdentifierInput(event) {
+    const input = event.currentTarget;
+    const selectionStart = input.selectionStart;
+    const selectionEnd = input.selectionEnd;
+    const normalizedValue = uppercaseEnglishLetters(input.value);
+    if (normalizedValue === input.value) return;
+    input.value = normalizedValue;
+    if (selectionStart !== null && selectionEnd !== null) {
+      input.setSelectionRange(selectionStart, selectionEnd);
+    }
+  }
+  function showOutboundHint() {
+    const eligibleCount = appState.batches.filter((batch) => buildBatchViewModel(
+      batch,
+      appState.materials,
+      appState.batches,
+      appState.transactions
+    ).canIssue).length;
+    elements.outboundHint.textContent = eligibleCount ? `\uCD9C\uACE0 \uAC00\uB2A5\uD55C \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74 ${eligibleCount}\uAC1C` : "\uD604\uC7AC \uCD9C\uACE0 \uAC00\uB2A5\uD55C \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.";
+  }
+  function createCell(row, value, className = "") {
+    const cell = document.createElement("td");
+    cell.textContent = value ?? "\u2014";
+    if (className) cell.className = className;
+    row.append(cell);
+  }
+  function materialLabel(material) {
+    return `${material.name} \xB7 ${material.manufacturer}`;
+  }
+  function resolveMaterial(value) {
+    const query = String(value ?? "").trim().toLocaleLowerCase();
+    const exactLabels = appState.materials.filter((material) => materialLabel(material).toLocaleLowerCase() === query);
+    if (exactLabels.length === 1) return exactLabels[0];
+    const exactNames = appState.materials.filter((material) => material.name.toLocaleLowerCase() === query);
+    return exactNames.length === 1 ? exactNames[0] : null;
+  }
+  function createSuggestionPicker({ field, input, menu, optionsList, getOptions }) {
+    let isOpen = false;
+    let activeIndex = -1;
+    let matches = [];
+    let pointerDownInsideMenu = false;
+    function close() {
+      isOpen = false;
+      activeIndex = -1;
+      menu.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+    }
+    function positionMenu() {
+      const bounds = field.getBoundingClientRect();
+      const margin = 12;
+      const spaceRight = Math.max(160, window.innerWidth - bounds.left - margin);
+      const spaceLeft = Math.max(160, bounds.right - margin);
+      const alignRight = spaceRight < 320 && spaceLeft > spaceRight;
+      const availableWidth = Math.min(560, alignRight ? spaceLeft : spaceRight);
+      menu.style.left = alignRight ? "auto" : "0";
+      menu.style.right = alignRight ? "0" : "auto";
+      menu.style.maxWidth = `${availableWidth}px`;
+      menu.style.minWidth = `${Math.min(240, availableWidth)}px`;
+      const spaceBelow = window.innerHeight - bounds.bottom - margin;
+      const spaceAbove = bounds.top - margin;
+      const placeAbove = spaceBelow < 170 && spaceAbove > spaceBelow;
+      const availableHeight = Math.min(360, Math.max(100, placeAbove ? spaceAbove : spaceBelow));
+      menu.style.top = placeAbove ? "auto" : "calc(100% + 4px)";
+      menu.style.bottom = placeAbove ? "calc(100% + 4px)" : "auto";
+      menu.style.maxHeight = `${availableHeight}px`;
+      menu.style.minHeight = `${Math.min(110, availableHeight)}px`;
+    }
+    function updateActiveOption() {
+      const options = [...optionsList.querySelectorAll(".suggestion-option")];
+      options.forEach((option, index) => {
+        const isActive = index === activeIndex;
+        option.classList.toggle("is-active", isActive);
+        option.setAttribute("aria-selected", String(isActive));
+      });
+      const activeOption = options[activeIndex];
+      if (activeOption) {
+        input.setAttribute("aria-activedescendant", activeOption.id);
+        activeOption.scrollIntoView({ block: "nearest" });
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
+    }
+    function selectChoice(value) {
+      input.value = value;
+      close();
+    }
+    function refresh() {
+      if (!isOpen) return;
+      matches = filterChoiceLabels(getOptions(), input.value);
+      activeIndex = -1;
+      optionsList.replaceChildren();
+      if (matches.length === 0) {
+        const emptyMessage = document.createElement("div");
+        emptyMessage.className = "suggestion-empty";
+        emptyMessage.textContent = "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.";
+        optionsList.append(emptyMessage);
+      } else {
+        matches.forEach((choice, index) => {
+          const option = document.createElement("button");
+          option.type = "button";
+          option.className = "suggestion-option";
+          option.id = `${optionsList.id}-option-${index}`;
+          option.dataset.choice = choice;
+          option.setAttribute("role", "option");
+          option.setAttribute("aria-selected", "false");
+          option.tabIndex = -1;
+          option.textContent = choice;
+          optionsList.append(option);
+        });
+      }
+      menu.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      positionMenu();
+    }
+    function open() {
+      isOpen = true;
+      refresh();
+    }
+    input.addEventListener("focus", open);
+    input.addEventListener("input", () => {
+      isOpen = true;
+      refresh();
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen) {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (!isOpen) open();
+        if (matches.length === 0) return;
+        event.preventDefault();
+        const direction = event.key === "ArrowDown" ? 1 : -1;
+        activeIndex = activeIndex === -1 ? direction === 1 ? 0 : matches.length - 1 : (activeIndex + direction + matches.length) % matches.length;
+        updateActiveOption();
+        return;
+      }
+      if (event.key === "Enter" && isOpen && activeIndex >= 0) {
+        event.preventDefault();
+        selectChoice(matches[activeIndex]);
+      }
+    });
+    input.addEventListener("blur", () => {
+      window.setTimeout(() => {
+        if (!pointerDownInsideMenu && !field.contains(document.activeElement)) close();
+      }, 0);
+    });
+    menu.addEventListener("pointerdown", (event) => {
+      const option = event.target.closest(".suggestion-option");
+      if (option) {
+        event.preventDefault();
+        selectChoice(option.dataset.choice);
+        return;
+      }
+      pointerDownInsideMenu = true;
+    });
+    window.addEventListener("pointerup", () => {
+      pointerDownInsideMenu = false;
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!field.contains(event.target)) close();
+    }, true);
+    window.addEventListener("resize", () => {
+      if (isOpen) positionMenu();
+    });
+    return { close, refresh };
+  }
+  function renderMaterialOptions() {
+    elements.materialOptions.replaceChildren();
+    for (const material of appState.materials) {
+      const option = document.createElement("option");
+      option.value = materialLabel(material);
+      elements.materialOptions.append(option);
+    }
+    materialSuggestionPicker.refresh();
+  }
+  function renderMaterialManagementRows(query = "") {
+    const normalizedQuery = String(query ?? "").trim().toLocaleLowerCase();
+    const matches = appState.materials.filter((material) => [material.name, material.manufacturer].some((value) => value.toLocaleLowerCase().includes(normalizedQuery)));
+    const fragment = document.createDocumentFragment();
+    for (const material of matches) {
+      const row = document.createElement("tr");
+      createCell(row, material.name);
+      createCell(row, material.manufacturer);
+      const actionCell = document.createElement("td");
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "button button-secondary button-small";
+      editButton.dataset.action = "edit-material";
+      editButton.dataset.materialId = material.id;
+      editButton.textContent = "\uC218\uC815";
+      actionCell.append(editButton);
+      row.append(actionCell);
+      fragment.append(row);
+    }
+    if (matches.length === 0) {
+      appendEmptyRow(elements.materialsRows, 3, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.");
+      return;
+    }
+    elements.materialsRows.replaceChildren(fragment);
+  }
+  function currentEligibleBatchViews() {
+    return appState.batches.map((batch) => buildBatchViewModel(
+      batch,
+      appState.materials,
+      appState.batches,
+      appState.transactions
+    )).filter((view) => view.canIssue);
+  }
+  var materialSuggestionPicker = createSuggestionPicker({
+    field: elements.materialSuggestionField,
+    input: elements.materialSearch,
+    menu: elements.materialSuggestionMenu,
+    optionsList: elements.materialSuggestions,
+    getOptions: () => appState.materials.map(materialLabel)
+  });
+  var outboundSuggestionPicker = createSuggestionPicker({
+    field: elements.outboundSuggestionField,
+    input: elements.outboundBatchSearch,
+    menu: elements.outboundSuggestionMenu,
+    optionsList: elements.outboundSuggestions,
+    getOptions: () => currentEligibleBatchViews().map(buildOutboundChoiceLabel)
+  });
+  function renderOutboundOptions() {
+    outboundSuggestionPicker.refresh();
+  }
+  function appendEmptyRow(container, colspan, message) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = colspan;
+    cell.className = "empty-row";
+    cell.textContent = message;
+    row.append(cell);
+    container.replaceChildren(row);
+  }
+  function currentBatchViews() {
+    const views = searchBatches(elements.batchSearch.value, appState.materials, appState.batches).map((batch) => buildBatchViewModel(batch, appState.materials, appState.batches, appState.transactions));
+    return filterBatchViews(views, {
+      testStatus: elements.testStatusFilter.value,
+      expiryStatus: elements.expiryStatusFilter.value
+    });
+  }
+  function renderBatchRows() {
+    const views = currentBatchViews();
+    const fragment = document.createDocumentFragment();
+    elements.searchResultsCount.textContent = `\uAC80\uC0C9 \uACB0\uACFC ${views.length}\uAC74`;
+    if (views.length === 0) {
+      appendEmptyRow(elements.batchRows, 10, "\uAC80\uC0C9 \uC870\uAC74\uC5D0 \uB9DE\uB294 \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+      return views;
+    }
+    for (const view of views) {
+      const { batch, material, balance, expiry, canIssue } = view;
+      const row = document.createElement("tr");
+      const materialCell = document.createElement("td");
+      const materialName = document.createElement("span");
+      materialName.className = "material-name";
+      materialName.textContent = material?.name ?? "\uC54C \uC218 \uC5C6\uB294 \uC6D0\uB8CC";
+      const manufacturer = document.createElement("small");
+      manufacturer.className = "table-subline";
+      manufacturer.textContent = material?.manufacturer ?? "\uC81C\uC870\uC0AC \uC815\uBCF4 \uC5C6\uC74C";
+      materialCell.append(materialName, manufacturer);
+      row.append(materialCell);
+      createCell(row, batch.lotNumber);
+      createCell(row, batch.testNumber);
+      createCell(row, batch.receiptDate);
+      const scheduleCell = document.createElement("td");
+      scheduleCell.className = "schedule-cell";
+      for (const [label, value] of [["\uC758\uB8B0", batch.testRequestDate], ["\uACB0\uACFC", batch.resultNotifiedDate]]) {
+        const line = document.createElement("span");
+        line.textContent = `${label} \xB7 ${value || "\u2014"}`;
+        scheduleCell.append(line);
+      }
+      row.append(scheduleCell);
+      const statusCell = document.createElement("td");
+      const statusBadge = document.createElement("span");
+      statusBadge.className = "status-badge status-label";
+      statusBadge.dataset.status = batch.testStatus;
+      statusBadge.textContent = batch.testStatus;
+      statusCell.append(statusBadge);
+      row.append(statusCell);
+      const expiryCell = document.createElement("td");
+      expiryCell.className = "expiry-cell";
+      const expiryDate = document.createElement("span");
+      expiryDate.textContent = batch.expiryDate;
+      const warningText = expiry.state === "expired" ? "\uB9CC\uB8CC" : expiry.state === "imminent" ? `\uC784\uBC15 \xB7 ${expiry.daysRemaining}\uC77C` : "\uC815\uC0C1";
+      const warning = document.createElement("span");
+      warning.className = `warning-label warning-${expiry.state}`;
+      warning.textContent = warningText;
+      expiryCell.append(expiryDate, warning);
+      row.append(expiryCell);
+      createCell(row, `${balance}\uAC1C`, "numeric stock-amount");
+      const availability = expiry.state === "expired" ? "\uB9CC\uB8CC\uB85C \uCD9C\uACE0 \uCC28\uB2E8" : batch.testStatus !== "\uC801\uD569" ? "\uC2DC\uD5D8 \uC801\uD569 \uC804 \uCD9C\uACE0 \uCC28\uB2E8" : balance <= 0 ? "\uC7AC\uACE0 \uC5C6\uC74C" : canIssue ? "\uCD9C\uACE0 \uAC00\uB2A5" : "\uCD9C\uACE0 \uBD88\uAC00";
+      createCell(row, availability, canIssue ? "outbound-available" : "outbound-blocked");
+      const actions = document.createElement("td");
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "button button-secondary button-small";
+      editButton.dataset.action = "edit-batch";
+      editButton.dataset.batchId = batch.id;
+      editButton.textContent = "\uC0C1\uC138 \uC218\uC815";
+      actions.append(editButton);
+      row.append(actions);
+      fragment.append(row);
+    }
+    elements.batchRows.replaceChildren(fragment);
+    return views;
+  }
+  function renderAggregateRows(views) {
+    const groups = /* @__PURE__ */ new Map();
+    for (const view of views) {
+      const { batch, material, lotBalance } = view;
+      const key = `${batch.materialId}::${batch.lotNumber}`;
+      if (!groups.has(key)) groups.set(key, { batch, material, lotBalance });
+    }
+    const fragment = document.createDocumentFragment();
+    for (const group of groups.values()) {
+      const row = document.createElement("tr");
+      createCell(row, group.material?.name ?? "\uC54C \uC218 \uC5C6\uB294 \uC6D0\uB8CC");
+      createCell(row, group.material?.manufacturer ?? "\u2014");
+      createCell(row, group.batch.lotNumber);
+      createCell(row, String(group.lotBalance), "numeric");
+      fragment.append(row);
+    }
+    if (groups.size === 0) {
+      appendEmptyRow(elements.aggregateRows, 4, "\uD45C\uC2DC\uD560 \uB85C\uD2B8 \uD569\uACC4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.");
+      return;
+    }
+    elements.aggregateRows.replaceChildren(fragment);
+  }
+  function renderTransactionRows() {
+    const materialById = new Map(appState.materials.map((material) => [material.id, material]));
+    const batchById = new Map(appState.batches.map((batch) => [batch.id, batch]));
+    const fragment = document.createDocumentFragment();
+    const sorted = sortTransactionsForDisplay(appState.transactions);
+    for (const transaction of sorted) {
+      const batch = batchById.get(transaction.batchId);
+      const material = batch ? materialById.get(batch.materialId) : null;
+      const row = document.createElement("tr");
+      createCell(row, transaction.date);
+      createCell(row, transaction.type === "inbound" ? "\uC785\uACE0" : "\uCD9C\uACE0");
+      createCell(row, material?.name ?? "\uC54C \uC218 \uC5C6\uB294 \uC6D0\uB8CC");
+      createCell(row, batch?.lotNumber ?? "\u2014");
+      createCell(row, batch?.testNumber ?? "\u2014");
+      createCell(row, `${transaction.type === "inbound" ? "+" : "\u2212"}${transaction.quantity}`, "numeric");
+      const actions = document.createElement("td");
+      const buttonGroup = document.createElement("div");
+      buttonGroup.className = "row-actions";
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "button button-secondary button-small";
+      editButton.dataset.action = "edit-transaction";
+      editButton.dataset.transactionId = transaction.id;
+      editButton.textContent = "\uC218\uC815";
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "button button-danger button-small";
+      deleteButton.dataset.action = "delete-transaction";
+      deleteButton.dataset.transactionId = transaction.id;
+      deleteButton.textContent = "\uC0AD\uC81C";
+      buttonGroup.append(editButton, deleteButton);
+      actions.append(buttonGroup);
+      row.append(actions);
+      fragment.append(row);
+    }
+    if (sorted.length === 0) {
+      appendEmptyRow(elements.transactionRows, 7, "\uB4F1\uB85D\uB41C \uC785\uCD9C\uACE0 \uB0B4\uC5ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+      return;
+    }
+    elements.transactionRows.replaceChildren(fragment);
+  }
+  function render() {
+    const totalStock = appState.batches.reduce(
+      (total, batch) => total + calculateBatchBalance(batch.id, appState.transactions),
+      0
+    );
+    elements.summaryMaterials.textContent = String(appState.materials.length);
+    elements.summaryBatches.textContent = String(appState.batches.length);
+    elements.summaryStock.textContent = `${totalStock}\uAC1C`;
+    renderMaterialOptions();
+    renderMaterialManagementRows(elements.materialsManagementSearch.value);
+    renderOutboundOptions();
+    const visibleViews = renderBatchRows();
+    renderAggregateRows(visibleViews);
+    renderTransactionRows();
+    showOutboundHint();
+  }
+  var pendingImportRows = null;
+  function resetImportPreview(message = "\uD30C\uC77C\uC744 \uC120\uD0DD\uD558\uBA74 \uB4F1\uB85D \uC804 \uBBF8\uB9AC\uBCF4\uAE30\uC640 \uAC80\uC99D \uACB0\uACFC\uAC00 \uD45C\uC2DC\uB429\uB2C8\uB2E4.") {
+    pendingImportRows = null;
+    elements.importSubmit.disabled = true;
+    elements.importPreview.textContent = message;
+  }
+  function renderImportPreview(rows) {
+    validateImportRows(appState, rows);
+    pendingImportRows = rows;
+    elements.importSubmit.disabled = false;
+    const summary = document.createElement("p");
+    summary.className = "import-success";
+    summary.textContent = `\uAC80\uC99D \uC644\uB8CC \xB7 ${rows.length}\uAC1C \uD589\uC744 \uB4F1\uB85D\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC544\uB798\uB294 \uBBF8\uB9AC\uBCF4\uAE30\uC785\uB2C8\uB2E4.`;
+    const table = document.createElement("table");
+    table.className = "import-preview-table";
+    const headers = ["\uC6D0\uB8CC\uBA85", "\uB85C\uD2B8\uBC88\uD638", "\uC2DC\uD5D8\uBC88\uD638", "\uC785\uACE0\uC77C", "\uC785\uACE0 \uC218\uB7C9"];
+    const head = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    for (const label of headers) {
+      const cell = document.createElement("th");
+      cell.textContent = label;
+      headerRow.append(cell);
+    }
+    head.append(headerRow);
+    const body = document.createElement("tbody");
+    for (const row of rows.slice(0, 5)) {
+      const tableRow = document.createElement("tr");
+      for (const key of headers) {
+        const cell = document.createElement("td");
+        cell.textContent = row[key] ?? "";
+        tableRow.append(cell);
+      }
+      body.append(tableRow);
+    }
+    table.append(head, body);
+    const container = document.createElement("div");
+    container.className = "table-wrap import-preview-wrap";
+    container.append(table);
+    elements.importPreview.replaceChildren(summary, container);
+  }
+  async function handleImportFileChange() {
+    resetImportPreview("\uD30C\uC77C\uC744 \uC77D\uACE0 \uAC80\uC99D\uD558\uB294 \uC911\uC785\uB2C8\uB2E4\u2026");
+    const file = elements.importFile.files?.[0];
+    if (!file) {
+      resetImportPreview();
+      return;
+    }
+    try {
+      const rows = await parseSpreadsheetFile(file);
+      renderImportPreview(rows);
+    } catch (error) {
+      resetImportPreview(error instanceof Error ? error.message : "\uD30C\uC77C\uC744 \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.");
+    }
+  }
+  function handleImportSubmit() {
+    if (!pendingImportRows) return;
+    try {
+      const { state, importedCount } = applyImportRows(appState, pendingImportRows, createId);
+      appState = state;
+      saveAppState(appState, window.localStorage);
+      render();
+      elements.importFile.value = "";
+      resetImportPreview(`${importedCount}\uAC1C \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC744 \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4. \uC6D0\uB8CC \uC7AC\uACE0\uC640 \uAC70\uB798 \uB0B4\uC5ED\uC5D0 \uBC18\uC601\uD588\uC2B5\uB2C8\uB2E4.`);
+      showFeedback(`${importedCount}\uAC1C \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC744 \uC5D1\uC140\uC5D0\uC11C \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4.`);
+    } catch (error) {
+      resetImportPreview(error instanceof Error ? error.message : "\uAC00\uC838\uC624\uAE30\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4.");
+    }
+  }
+  function resetInboundForm() {
+    elements.inboundForm.reset();
+    elements.receiptDate.value = localDateString();
+    syncBatchDateMinimums(elements.inboundForm);
+    materialSuggestionPicker.close();
+  }
+  function handleInboundSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(elements.inboundForm);
+    const material = resolveMaterial(formData.get("materialChoice"));
+    if (!material) {
+      showFeedback("\uC6D0\uB8CC \uBAA9\uB85D\uC5D0\uC11C \uC120\uD0DD\uD558\uAC70\uB098 \uC0C8 \uC6D0\uB8CC\uB85C \uB4F1\uB85D\uD558\uC138\uC694.", "error");
+      return;
+    }
+    const batch = {
+      id: createId("batch"),
+      materialId: material.id,
+      lotNumber: String(formData.get("lotNumber")).trim(),
+      testNumber: String(formData.get("testNumber")).trim(),
+      receiptDate: String(formData.get("receiptDate")),
+      testRequestDate: String(formData.get("testRequestDate") || "") || null,
+      resultNotifiedDate: String(formData.get("resultNotifiedDate") || "") || null,
+      expiryDate: String(formData.get("expiryDate")),
+      testStatus: String(formData.get("testStatus"))
+    };
+    const quantity = Number(formData.get("quantity"));
+    try {
+      appState = recordInboundReceipt(appState, batch, quantity, createId("transaction"));
+      saveAppState(appState, window.localStorage);
+      render();
+      elements.inboundDialog.close();
+      resetInboundForm();
+      showFeedback(`${batch.testNumber} \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC744 \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4.`);
+    } catch (error) {
+      showFeedback(batchErrorMessage(error, "\uC785\uACE0\uB97C \uB4F1\uB85D\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."), "error");
+    }
+  }
+  function outboundMessage(reason) {
+    const messages = {
+      "batch-not-found": "\uC120\uD0DD\uD55C \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+      "invalid-date": "\uB0A0\uC9DC\uC758 \uC5F0\uB3C4\uB294 \uB124 \uC790\uB9AC\uB85C \uC785\uB825\uD558\uACE0 \uC62C\uBC14\uB978 \uB0A0\uC9DC\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.",
+      "test-status": "\uC2DC\uD5D8 \uC0C1\uD0DC\uAC00 \uC801\uD569\uC778 \uAC74\uB9CC \uCD9C\uACE0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+      expired: "\uC720\uD6A8\uAE30\uAC04\uC774 \uC9C0\uB09C \uAC74\uC740 \uCD9C\uACE0\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+      "invalid-quantity": "\uCD9C\uACE0 \uC218\uB7C9\uC740 1 \uC774\uC0C1\uC758 \uC815\uC218\uB85C \uC785\uB825\uD558\uC138\uC694.",
+      "insufficient-stock": "\uCD9C\uACE0 \uC218\uB7C9\uC774 \uC120\uD0DD\uD55C \uAC74\uC758 \uC794\uC5EC \uC7AC\uACE0\uBCF4\uB2E4 \uB9CE\uC2B5\uB2C8\uB2E4."
+    };
+    return messages[reason] ?? "\uCD9C\uACE0\uB97C \uB4F1\uB85D\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
+  }
+  function handleOutboundSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(elements.outboundForm);
+    const batchId = resolveOutboundChoice(
+      String(formData.get("batchChoice") ?? ""),
+      currentEligibleBatchViews()
+    );
+    if (!batchId) {
+      showFeedback("\uAC80\uC0C9 \uACB0\uACFC \uBAA9\uB85D\uC5D0\uC11C \uCD9C\uACE0\uD560 \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC744 \uC120\uD0DD\uD558\uC138\uC694.", "error");
+      return;
+    }
+    const result = recordOutbound(
+      appState,
+      batchId,
+      Number(formData.get("quantity")),
+      createId("transaction"),
+      String(formData.get("date"))
+    );
+    if (!result.ok) {
+      showFeedback(outboundMessage(result.reason), "error");
+      return;
+    }
+    appState = result.state;
+    saveAppState(appState, window.localStorage);
+    render();
+    elements.outboundDialog.close();
+    elements.outboundForm.reset();
+    elements.outboundDate.value = localDateString();
+    outboundSuggestionPicker.close();
+    showFeedback("\uC120\uD0DD\uD55C \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC5D0\uC11C \uCD9C\uACE0\uD588\uC2B5\uB2C8\uB2E4.");
+  }
+  function openMaterialAddDialog() {
+    elements.materialForm.reset();
+    elements.materialForm.elements.namedItem("materialId").value = "";
+    elements.materialDialogTitle.textContent = "\uC0C8 \uC6D0\uB8CC \uCD94\uAC00";
+    elements.materialSubmitButton.textContent = "\uC6D0\uB8CC \uCD94\uAC00";
+    elements.materialDialog.showModal();
+  }
+  function openMaterialsDialog() {
+    elements.materialsManagementSearch.value = "";
+    renderMaterialManagementRows("");
+    elements.materialsDialog.showModal();
+  }
+  function openMaterialEditor(materialId) {
+    const material = appState.materials.find((item) => item.id === materialId);
+    if (!material) return;
+    const wasSelected = resolveMaterial(elements.materialSearch.value)?.id === materialId;
+    const form = elements.materialForm.elements;
+    form.namedItem("materialId").value = material.id;
+    form.namedItem("name").value = material.name;
+    form.namedItem("manufacturer").value = material.manufacturer;
+    elements.materialDialogTitle.textContent = "\uC6D0\uB8CC \uC815\uBCF4 \uC218\uC815";
+    elements.materialSubmitButton.textContent = "\uBCC0\uACBD \uC800\uC7A5";
+    elements.materialsDialog.close();
+    elements.materialDialog.showModal();
+    elements.materialForm.dataset.wasSelected = String(wasSelected);
+  }
+  function handleMaterialSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(elements.materialForm);
+    const materialId = String(formData.get("materialId") || "");
+    const wasSelected = elements.materialForm.dataset.wasSelected === "true";
+    const changes = {
+      name: String(formData.get("name")),
+      manufacturer: String(formData.get("manufacturer"))
+    };
+    try {
+      if (materialId) {
+        appState = updateMaterial(appState, materialId, changes);
+      } else {
+        appState = registerMaterial(appState, { id: createId("material"), ...changes });
+      }
+      const savedMaterial = appState.materials.find((material) => material.id === materialId) ?? appState.materials.at(-1);
+      saveAppState(appState, window.localStorage);
+      render();
+      elements.materialForm.reset();
+      delete elements.materialForm.dataset.wasSelected;
+      elements.materialDialog.close();
+      if (!materialId || wasSelected) elements.materialSearch.value = materialLabel(savedMaterial);
+      showFeedback(materialId ? "\uC6D0\uB8CC \uC815\uBCF4\uB97C \uBCC0\uACBD\uD588\uC2B5\uB2C8\uB2E4." : `${savedMaterial.name} \uC6D0\uB8CC\uB97C \uBAA9\uB85D\uC5D0 \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4.`);
+    } catch (error) {
+      showFeedback(error instanceof Error ? error.message : "\uC6D0\uB8CC \uC815\uBCF4\uB97C \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.", "error");
+    }
+  }
+  function handleMaterialAction(event) {
+    const button = event.target.closest('button[data-action="edit-material"]');
+    if (button) openMaterialEditor(button.dataset.materialId);
+  }
+  function openBatchEditor(batchId) {
+    const batch = appState.batches.find((item) => item.id === batchId);
+    if (!batch) return;
+    const form = elements.batchForm.elements;
+    form.namedItem("batchId").value = batch.id;
+    form.namedItem("materialChoice").value = materialLabel(
+      appState.materials.find((material) => material.id === batch.materialId) ?? { name: "", manufacturer: "" }
+    );
+    for (const field of ["lotNumber", "testNumber", "receiptDate", "testRequestDate", "resultNotifiedDate", "expiryDate", "testStatus"]) {
+      form.namedItem(field).value = batch[field] ?? "";
+    }
+    syncBatchDateMinimums(elements.batchForm);
+    elements.batchDialog.showModal();
+  }
+  function handleBatchSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(elements.batchForm);
+    const material = resolveMaterial(formData.get("materialChoice"));
+    if (!material) {
+      showFeedback("\uC6D0\uB8CC \uBAA9\uB85D\uC5D0\uC11C \uC120\uD0DD\uD558\uAC70\uB098 \uC0C8 \uC6D0\uB8CC\uB85C \uB4F1\uB85D\uD558\uC138\uC694.", "error");
+      return;
+    }
+    const changes = {
+      materialId: material.id,
+      lotNumber: String(formData.get("lotNumber")),
+      testNumber: String(formData.get("testNumber")),
+      receiptDate: String(formData.get("receiptDate")),
+      testRequestDate: String(formData.get("testRequestDate") || ""),
+      resultNotifiedDate: String(formData.get("resultNotifiedDate") || ""),
+      expiryDate: String(formData.get("expiryDate")),
+      testStatus: String(formData.get("testStatus"))
+    };
+    try {
+      appState = updateBatch(appState, String(formData.get("batchId")), changes);
+      saveAppState(appState, window.localStorage);
+      render();
+      elements.batchDialog.close();
+      showFeedback("\uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74 \uC815\uBCF4\uB97C \uBCC0\uACBD\uD588\uC2B5\uB2C8\uB2E4. \uCD9C\uACE0 \uC0C1\uD0DC\uC640 \uC7AC\uACE0 \uD569\uACC4\uB97C \uB2E4\uC2DC \uACC4\uC0B0\uD588\uC2B5\uB2C8\uB2E4.");
+    } catch (error) {
+      showFeedback(batchErrorMessage(error, "\uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uC744 \uBCC0\uACBD\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."), "error");
+    }
+  }
+  function openTransactionEditor(transactionId) {
+    const transaction = appState.transactions.find((item) => item.id === transactionId);
+    if (!transaction) return;
+    const batch = appState.batches.find((item) => item.id === transaction.batchId);
+    const material = appState.materials.find((item) => item.id === batch?.materialId);
+    elements.transactionForm.elements.namedItem("transactionId").value = transaction.id;
+    elements.transactionForm.elements.namedItem("date").value = transaction.date;
+    elements.transactionForm.elements.namedItem("quantity").value = String(transaction.quantity);
+    elements.transactionContext.textContent = `${transaction.type === "inbound" ? "\uC785\uACE0" : "\uCD9C\uACE0"} \xB7 ${material?.name ?? "\uC6D0\uB8CC"} \xB7 ${batch?.lotNumber ?? "\uB85C\uD2B8"} \xB7 ${batch?.testNumber ?? "\uC2DC\uD5D8\uBC88\uD638"}`;
+    elements.transactionDialog.showModal();
+  }
+  function handleTransactionSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(elements.transactionForm);
+    const result = updateTransaction(appState, String(formData.get("transactionId")), {
+      date: String(formData.get("date")),
+      quantity: Number(formData.get("quantity"))
+    });
+    if (!result.ok) {
+      const messages = {
+        "transaction-not-found": "\uAC70\uB798 \uB0B4\uC5ED\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+        "invalid-quantity": "\uC218\uB7C9\uC740 1 \uC774\uC0C1\uC758 \uC815\uC218\uB85C \uC785\uB825\uD558\uC138\uC694.",
+        "invalid-date": "\uB0A0\uC9DC\uC758 \uC5F0\uB3C4\uB294 \uB124 \uC790\uB9AC\uB85C \uC785\uB825\uD558\uACE0 \uC62C\uBC14\uB978 \uB0A0\uC9DC\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.",
+        "negative-stock": "\uC774 \uBCC0\uACBD\uC73C\uB85C \uC7AC\uACE0\uAC00 \uC74C\uC218\uAC00 \uB418\uC5B4 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4."
+      };
+      showFeedback(messages[result.reason] ?? "\uAC70\uB798 \uB0B4\uC5ED\uC744 \uBCC0\uACBD\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.", "error");
+      return;
+    }
+    appState = result.state;
+    saveAppState(appState, window.localStorage);
+    render();
+    elements.transactionDialog.close();
+    showFeedback("\uC785\uCD9C\uACE0 \uB0B4\uC5ED\uC744 \uBCC0\uACBD\uD558\uACE0 \uC7AC\uACE0\uB97C \uB2E4\uC2DC \uACC4\uC0B0\uD588\uC2B5\uB2C8\uB2E4.");
+  }
+  function handleTransactionAction(event) {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const { action, transactionId } = button.dataset;
+    if (action === "edit-transaction") {
+      openTransactionEditor(transactionId);
+      return;
+    }
+    if (action !== "delete-transaction") return;
+    const transaction = appState.transactions.find((item) => item.id === transactionId);
+    const label = transaction?.type === "inbound" ? "\uC785\uACE0" : "\uCD9C\uACE0";
+    if (!window.confirm(`\uC774 ${label} \uB0B4\uC5ED\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694? \uC5F0\uACB0\uB41C \uC7AC\uACE0\uB97C \uB2E4\uC2DC \uACC4\uC0B0\uD569\uB2C8\uB2E4. \uD574\uB2F9 \uAC74\uC758 \uB9C8\uC9C0\uB9C9 \uAC70\uB798\uB77C\uBA74 \uC785\uACE0\xB7\uC2DC\uD5D8 \uAC74\uB3C4 \uD568\uAED8 \uC0AD\uC81C\uB429\uB2C8\uB2E4.`)) return;
+    const result = deleteTransaction(appState, transactionId);
+    if (!result.ok) {
+      showFeedback(result.reason === "negative-stock" ? "\uC774 \uC785\uACE0\uB97C \uC0AD\uC81C\uD558\uBA74 \uC7AC\uACE0\uAC00 \uC74C\uC218\uAC00 \uB418\uC5B4 \uC0AD\uC81C\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4." : "\uAC70\uB798 \uB0B4\uC5ED\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.", "error");
+      return;
+    }
+    appState = result.state;
+    saveAppState(appState, window.localStorage);
+    render();
+    showFeedback(`${label} \uB0B4\uC5ED\uC744 \uC0AD\uC81C\uD558\uACE0 \uC7AC\uACE0\uB97C \uB2E4\uC2DC \uACC4\uC0B0\uD588\uC2B5\uB2C8\uB2E4.`);
+  }
+  function handleBatchAction(event) {
+    const button = event.target.closest('button[data-action="edit-batch"]');
+    if (button) openBatchEditor(button.dataset.batchId);
+  }
+  function refreshBatchResults() {
+    const visibleViews = renderBatchRows();
+    renderAggregateRows(visibleViews);
+  }
+  function setSidebarExpanded(expanded) {
+    elements.sidebar.classList.toggle("is-expanded", expanded);
+    elements.sidebarToggle.setAttribute("aria-expanded", String(expanded));
+  }
+  function initializeSectionNavigation() {
+    const sections = ["overview", "batch-stock", "movement-history"].map((id) => document.getElementById(id)).filter(Boolean);
+    const links = [...document.querySelectorAll("[data-nav-section]")];
+    const setActive = (id) => {
+      for (const link of links) {
+        const active = link.dataset.navSection === id;
+        link.classList.toggle("is-active", active);
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    for (const link of links) link.addEventListener("click", () => setSidebarExpanded(false));
+    if (typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+      if (visible) setActive(visible.target.id);
+    }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
+    for (const section of sections) observer.observe(section);
+  }
+  for (const closeButton of document.querySelectorAll("[data-close-dialog]")) {
+    closeButton.addEventListener("click", () => closeButton.closest("dialog").close());
+  }
+  for (const form of [elements.inboundForm, elements.batchForm]) {
+    for (const fieldName of ["lotNumber", "testNumber"]) {
+      form.elements.namedItem(fieldName).addEventListener("input", handleIdentifierInput);
+    }
+  }
+  elements.openMaterialDialog.addEventListener("click", openMaterialAddDialog);
+  elements.openMaterialsDialog.addEventListener("click", openMaterialsDialog);
+  elements.openInboundDialog.addEventListener("click", () => elements.inboundDialog.showModal());
+  elements.openOutboundDialog.addEventListener("click", () => elements.outboundDialog.showModal());
+  elements.openImportDialog.addEventListener("click", () => elements.importDialog.showModal());
+  elements.sidebarToggle.addEventListener("click", () => {
+    setSidebarExpanded(elements.sidebarToggle.getAttribute("aria-expanded") !== "true");
+  });
+  elements.sidebarContent.addEventListener("click", (event) => {
+    const action = event.target.closest("button[data-open-dialog]");
+    if (!action) return;
+    const dialog = {
+      inbound: elements.inboundDialog,
+      outbound: elements.outboundDialog,
+      import: elements.importDialog
+    }[action.dataset.openDialog];
+    if (dialog) dialog.showModal();
+    setSidebarExpanded(false);
+  });
+  initializeSectionNavigation();
+  elements.materialsManagementSearch.addEventListener("input", () => {
+    renderMaterialManagementRows(elements.materialsManagementSearch.value);
+  });
+  elements.materialsRows.addEventListener("click", handleMaterialAction);
+  elements.materialForm.addEventListener("submit", handleMaterialSubmit);
+  elements.batchForm.addEventListener("submit", handleBatchSubmit);
+  elements.batchRows.addEventListener("click", handleBatchAction);
+  elements.transactionForm.addEventListener("submit", handleTransactionSubmit);
+  elements.transactionRows.addEventListener("click", handleTransactionAction);
+  elements.inboundForm.addEventListener("input", handleBatchDateInput);
+  elements.inboundForm.addEventListener("change", handleBatchDateInput);
+  elements.batchForm.addEventListener("input", handleBatchDateInput);
+  elements.batchForm.addEventListener("change", handleBatchDateInput);
+  syncBatchDateMinimums(elements.batchForm);
+  elements.batchSearch.addEventListener("input", refreshBatchResults);
+  elements.testStatusFilter.addEventListener("change", refreshBatchResults);
+  elements.expiryStatusFilter.addEventListener("change", refreshBatchResults);
+  elements.resetBatchFilters.addEventListener("click", () => {
+    elements.batchSearch.value = "";
+    elements.testStatusFilter.value = "all";
+    elements.expiryStatusFilter.value = "all";
+    refreshBatchResults();
+  });
+  var today = localDateString();
+  elements.receiptDate.value = today;
+  elements.outboundDate.value = today;
+  syncBatchDateMinimums(elements.inboundForm);
+  elements.inboundForm.addEventListener("submit", handleInboundSubmit);
+  elements.outboundForm.addEventListener("submit", handleOutboundSubmit);
+  elements.importFile.addEventListener("change", handleImportFileChange);
+  elements.importSubmit.addEventListener("click", handleImportSubmit);
+  render();
+})();
+
+  </script>
+</body>
+</html>
