@@ -150,10 +150,9 @@
         </aside>
       </main>
       <div class="cover-meta"><span><b>이름</b> · 김완규</span><span><b>분반</b> · 01</span><span><b>데이터</b> · 가상 원료 10종</span></div>
-      <footer class="footline"><span>가상 데이터 기반 · 현업 실사용 전</span><span class="page-no">1 / 8</span></footer>
+      <footer class="footline"><span>가상 데이터 기반 · 현업 실사용 전</span><span class="page-no">1 / 9</span></footer>
     </div>
   </section>
-
   <section class="slide" aria-label="2장 사용자와 업무 흐름">
     <div class="frame">
       <header class="topline"><span>01 · 사용자와 업무</span><span>원료 담당자 관점</span></header>
@@ -164,48 +163,14 @@
           <article class="card flow-card"><span class="flow-number">02</span><h3>검색과 필터</h3><p>원료명·로트번호·시험번호 검색과 시험 상태·유효기간 필터로 필요한 건을 좁힙니다.</p></article>
           <article class="card flow-card"><span class="flow-number">03</span><h3>작업은 필요할 때 열기</h3><p>입고·출고·엑셀 버튼은 각각 별도 대화상자를 엽니다. 출고는 조건에 맞는 입고·시험 건만 검색해 선택합니다.</p></article>
         </div>
-        <p class="section-note">문제 가설은 발표자의 과거 업무 경험을 바탕으로 정리했습니다. 현업 사용자 인터뷰와 시간 측정은 아직 진행하지 않았습니다.</p>
+        <p class="section-note"><b>변경 전(발표자 과거 업무):</b> 입·출고 때마다 원료별 엑셀 파일·시트를 따로 열었습니다. 원료 15종이 들어가는 제조 건은 엑셀 15개를 각각 열어 기록했고, 매일 약 2–3시간을 엑셀 기입과 GMP 문서 수기 작성에 썼습니다.</p>
       </main>
-      <footer class="footline"><span>AX 관점 · 기록 검색과 판단 흐름을 한 화면으로 연결</span><span class="page-no">2 / 8</span></footer>
+      <footer class="footline"><span>AX 관점 · 기록 검색과 판단 흐름을 한 화면으로 연결</span><span class="page-no">2 / 9</span></footer>
     </div>
   </section>
-
-  <section class="slide" aria-label="3장 엑셀 일괄 등록">
+  <section class="slide" aria-label="3장 사람과 에이전트의 역할">
     <div class="frame">
-      <header class="topline"><span>02 · 엑셀 입력과 사람 승인</span><span>실제 동작을 파일로 확인</span></header>
-      <main>
-        <div class="section-head"><p class="eyebrow">XLSX · PREVIEW · CONFIRM</p><h2>파일을 검증하고, 사람이 확인한 뒤 등록합니다</h2><p class="lede">상단 엑셀 가져오기 버튼으로 등록 창을 열고 예시 파일을 바로 내려받을 수 있습니다.</p></div>
-        <div class="flow-grid">
-          <article class="card flow-card"><span class="flow-number">01</span><h3>예시 파일 선택</h3><p>정해진 10개 열과 가상 원료 2개 행이 있는 XLSX를 가져옵니다.</p></article>
-          <article class="card flow-card"><span class="flow-number">02</span><h3>전체 행 확인</h3><p>필수값·날짜·수량·상태·중복을 검사하고, 오류가 있으면 전체 등록을 멈춥니다.</p></article>
-          <article class="card flow-card"><span class="flow-number">03</span><h3>미리보기 후 등록</h3><p>표시된 행과 검증 결과를 확인하고, 명시적으로 등록을 확정합니다.</p></article>
-        </div>
-        <div class="feature-strip"><span class="pill">가상 예시 2행 · 적합 25개</span><span class="pill">진행 중 40개</span><a class="pill" href="../examples/RawMaterial-Hub-import-sample.xlsx" download>예시 Excel 다운로드 ↗</a></div>
-        <p class="section-note">같은 예시를 이미 등록한 뒤 다시 불러오면 중복으로 거부됩니다. 데이터는 이 브라우저의 localStorage에 저장됩니다.</p>
-      </main>
-      <footer class="footline"><span>가져오기 전 미리보기 · 사용자가 최종 반영</span><span class="page-no">3 / 8</span></footer>
-    </div>
-  </section>
-
-  <section class="slide" aria-label="4장 정확성 근거">
-    <div class="frame">
-      <header class="topline"><span>03 · 정확성 근거</span><span>기준일 2026.12.10 · 현재 MVP 테스트</span></header>
-      <main>
-        <div class="section-head"><p class="eyebrow">EVIDENCE</p><h2>검색·재고·유효기간을 실제 테스트로 확인했습니다</h2></div>
-        <div class="evidence-grid">
-          <article class="card evidence-card"><div class="tag">검증 01 · 검색 정확성</div><h3>세 가지 키로 검색</h3><div class="result">3개 검색 기준</div><p>원료명·로트번호·시험번호로 검색합니다. Alpha Raw, <span class="nowrap">LOT-A100</span>, <span class="nowrap">QC-101</span>·<span class="nowrap">QC-148</span>의 해당 건을 각각 찾습니다.</p><div class="proof">근거: 원료명·로트번호·시험번호 검색 테스트</div></article>
-          <article class="card evidence-card"><div class="tag">검증 02 · 재고와 출고 제한</div><h3>시험번호별 잔량을 분리</h3><div class="result">70개 잔량</div><p>검증 시나리오: <span class="nowrap">QC-101</span> 60개 중 30개 출고 후 30개, <span class="nowrap">QC-148</span>은 40개를 유지해 총 70개입니다. 잔량 초과 출고는 차단됩니다.</p><div class="proof">근거: 시험 건별 출고·잔량 초과 차단 테스트</div></article>
-          <article class="card evidence-card"><div class="tag">검증 03 · 유효기간</div><h3>임박과 만료를 구분</h3><div class="result">15일 남음</div><p>Alpha Raw · <span class="nowrap">QC-101</span>은 2026.12.25 만료입니다. Beta Raw · <span class="nowrap">QC-202</span>는 2026.12.09 만료되어 출고가 차단됩니다.</p><div class="proof">근거: 기준일 2026.12.10 · 임박·만료 표시 및 만료 건 출고 제한 테스트</div></article>
-        </div>
-        <div class="suite"><strong>전체 자동 테스트 83 / 83 통과</strong><span>Node.js 내장 테스트 러너 · MVP 기본 브랜치 확인</span></div>
-      </main>
-      <footer class="footline"><span>자동 테스트는 구현 규칙 검증이며 현업 시스템 적합성 검증은 아님</span><span class="page-no">4 / 8</span></footer>
-    </div>
-  </section>
-
-  <section class="slide" aria-label="5장 사람과 에이전트의 역할">
-    <div class="frame">
-      <header class="topline"><span>04 · 사람과 에이전트의 역할</span><span>요구 정의 → 구현·검증</span></header>
+      <header class="topline"><span>02 · 사람과 에이전트의 역할</span><span>요구 정의 → 구현·검증</span></header>
       <main>
         <div class="section-head"><p class="eyebrow">HUMAN + AGENT</p><h2>업무 방향은 사용자가, 설계와 구현은 에이전트가 맡았습니다</h2></div>
         <div class="role-grid">
@@ -215,27 +180,73 @@
         <div class="collab"><h3>확인 지점과 오류 발견 사례</h3><p><b>사용자 확인:</b> 업무 규칙·화면의 적합성·공개 범위·최종 승인. <b>에이전트 확인:</b> 코드·자동 테스트·배포 파일과 링크. 실제 배포 점검에서 발표 HTML 경로가 200 응답을 보내면서 앱 첫 화면을 반환하는 오류를 발견해, 빌드에 발표 파일을 포함하고 다시 배포했습니다.</p></div>
         <p class="reason">에이전트가 구현·검증을 맡았고, 요구와 최종 판단은 사용자가 맡았습니다.</p>
       </main>
-      <footer class="footline"><span>사용자: 기획·검토·최종 결정 · 에이전트: 설계·구현·검증</span><span class="page-no">5 / 8</span></footer>
+      <footer class="footline"><span>사용자: 기획·검토·최종 결정 · 에이전트: 설계·구현·검증</span><span class="page-no">3 / 9</span></footer>
     </div>
   </section>
-
-  <section class="slide" aria-label="6장 도메인 규칙과 사용자 검증">
+  <section class="slide" aria-label="4장 외부 사용자 반응">
     <div class="frame">
-      <header class="topline"><span>05 · 도메인 기준과 반응</span><span>현재 검증 범위 공개</span></header>
+      <header class="topline"><span>03 · 외부 사용자 반응</span><span>현재 검증 상태</span></header>
+      <main>
+        <div class="section-head">
+          <p class="eyebrow">USER FEEDBACK</p>
+          <h2>발표자 외에는<br>아직 써 본 사람이 없습니다</h2>
+          <p class="lede">외부 사용자의 실사용·인터뷰는 아직 진행하지 않았습니다. 사용 반응이나 현업 효과를 주장하지 않습니다.</p>
+        </div>
+        <div class="collab">
+          <h3>다음 검증</h3>
+          <p>현업 담당자와 같은 입고·출고 사례를 함께 시험하고, 작업 시간과 오류 지점을 기록할 계획입니다.</p>
+        </div>
+      </main>
+      <footer class="footline"><span>발표자 외 사용자 검증: 아직 없음</span><span class="page-no">4 / 9</span></footer>
+    </div>
+  </section>
+  <section class="slide" aria-label="5장 엑셀 가져오기 시연">
+    <div class="frame">
+      <header class="topline"><span>04 · 시연 흐름</span><span>엑셀 입력 · 검증 · 사람 승인</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">XLSX · PREVIEW · CONFIRM</p><h2>파일을 검증하고, 사람이 확인한 뒤 등록합니다</h2><p class="lede">MVP의 엑셀 가져오기에서 예시 서식을 불러와 검증 결과를 확인한 뒤 등록합니다.</p></div>
+        <div class="flow-grid">
+          <article class="card flow-card"><span class="flow-number">01</span><h3>MVP의 예시 XLSX 선택</h3><p>정해진 10개 열과 가상 원료 2개 행의 예시 파일을 가져옵니다.</p></article>
+          <article class="card flow-card"><span class="flow-number">02</span><h3>전체 행 확인</h3><p>필수값·날짜·수량·상태·중복을 검사하고, 오류가 있으면 전체 등록을 멈춥니다.</p></article>
+          <article class="card flow-card"><span class="flow-number">03</span><h3>미리보기 후 등록</h3><p>표시된 행과 검증 결과를 확인하고, 명시적으로 등록을 확정합니다.</p></article>
+        </div>
+        <div class="feature-strip"><span class="pill">가상 예시 2행 · 적합 25개</span><span class="pill">진행 중 40개</span></div>
+        <p class="section-note">같은 예시를 이미 등록한 뒤 다시 불러오면 중복으로 거부됩니다. 데이터는 이 브라우저의 localStorage에 저장됩니다.</p>
+      </main>
+      <footer class="footline"><span>가져오기 전 미리보기 · 사용자가 최종 반영</span><span class="page-no">5 / 9</span></footer>
+    </div>
+  </section>
+  <section class="slide" aria-label="6장 정확성 근거">
+    <div class="frame">
+      <header class="topline"><span>05 · 정확성 근거</span><span>기준일 2026.12.10 · 현재 MVP 테스트</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">EVIDENCE</p><h2>검색·재고·유효기간을 실제 테스트로 확인했습니다</h2></div>
+        <div class="evidence-grid">
+          <article class="card evidence-card"><div class="tag">검증 01 · 검색 정확성</div><h3>세 가지 키로 검색</h3><div class="result">3개 검색 기준</div><p>원료명·로트번호·시험번호로 검색합니다. Alpha Raw, <span class="nowrap">LOT-A100</span>, <span class="nowrap">QC-101</span>·<span class="nowrap">QC-148</span>의 해당 건을 각각 찾습니다.</p><div class="proof">근거: 원료명·로트번호·시험번호 검색 테스트</div></article>
+          <article class="card evidence-card"><div class="tag">검증 02 · 재고와 출고 제한</div><h3>시험번호별 잔량을 분리</h3><div class="result">70개 잔량</div><p>검증 시나리오: <span class="nowrap">QC-101</span> 60개 중 30개 출고 후 30개, <span class="nowrap">QC-148</span>은 40개를 유지해 총 70개입니다. 잔량 초과 출고는 차단됩니다.</p><div class="proof">근거: 시험 건별 출고·잔량 초과 차단 테스트</div></article>
+          <article class="card evidence-card"><div class="tag">검증 03 · 유효기간</div><h3>임박과 만료를 구분</h3><div class="result">15일 남음</div><p>Alpha Raw · <span class="nowrap">QC-101</span>은 2026.12.25 만료입니다. Beta Raw · <span class="nowrap">QC-202</span>는 2026.12.09 만료되어 출고가 차단됩니다.</p><div class="proof">근거: 기준일 2026.12.10 · 임박·만료 표시 및 만료 건 출고 제한 테스트</div></article>
+        </div>
+        <div class="suite"><strong>전체 자동 테스트 83 / 83 통과</strong><span>Node.js 내장 테스트 러너 · MVP 기본 브랜치 확인</span></div>
+      </main>
+      <footer class="footline"><span>자동 테스트는 구현 규칙 검증이며 현업 시스템 적합성 검증은 아님</span><span class="page-no">6 / 9</span></footer>
+    </div>
+  </section>
+  <section class="slide" aria-label="7장 분야 지식과 업무 규칙">
+    <div class="frame">
+      <header class="topline"><span>06 · 분야 지식과 업무 규칙</span><span>프로토타입 적용 범위</span></header>
       <main>
         <div class="section-head"><p class="eyebrow">DOMAIN RULES</p><h2>수불 업무에서 중요한 분리·상태·기간 규칙을 반영했습니다</h2></div>
         <div class="change-grid">
           <article class="card change-card"><h3>앱에 반영된 규칙</h3><ul class="plain-list"><li><span class="check">01</span><span>같은 원료·로트라도 시험번호별 잔량은 따로 계산</span></li><li><span class="check">02</span><span>선택한 입고·시험 건보다 많은 출고는 차단</span></li><li><span class="check">03</span><span>부적합·시험 미완료·기간 만료 건은 출고 제한</span></li><li><span class="check">04</span><span>유효기간과 결과 통보일의 날짜 순서를 검증</span></li></ul></article>
-          <article class="card change-card"><h3>현업 검증 상태</h3><p><span class="pill">아직 없음</span></p><p>발표자 외 사용자의 실사용·인터뷰는 아직 진행하지 않았습니다. 실제 회사 SOP·GMP 요구나 공식 기록으로 검증되지 않았습니다.</p><p class="reason">다음 단계: 담당자와 같은 입고·출고 사례를 함께 시험하고, 작업 시간과 오류 지점을 기록합니다.</p></article>
+          <article class="card change-card"><h3>적용 범위</h3><p>이 규칙은 발표자가 제공한 업무 경험을 반영한 프로토타입입니다. 실제 회사 SOP·GMP 요구나 공식 기록으로 검증되지 않았으며, 공식 기록 관리를 대체하지 않습니다.</p></article>
         </div>
       </main>
-      <footer class="footline"><span>도메인 지식은 프로토타입 규칙이며 회사 절차를 대체하지 않음</span><span class="page-no">6 / 8</span></footer>
+      <footer class="footline"><span>도메인 지식은 프로토타입 규칙이며 회사 절차를 대체하지 않음</span><span class="page-no">7 / 9</span></footer>
     </div>
   </section>
-
-  <section class="slide" aria-label="7장 배포와 지속 운영">
+  <section class="slide" aria-label="8장 운영 비용과 갱신">
     <div class="frame">
-      <header class="topline"><span>06 · 운영 비용과 갱신</span><span>Cloudflare Pages · 정적 MVP</span></header>
+      <header class="topline"><span>07 · 운영 비용과 갱신</span><span>Cloudflare Pages · 정적 MVP</span></header>
       <main>
         <div class="section-head"><p class="eyebrow">OPERATE THE MVP</p><h2>계속 운영하려면 비용·갱신·담당자를 정해야 합니다</h2><p class="lede">현재 배포본은 정적 웹앱이며, 데이터베이스나 서버 API를 사용하지 않습니다.</p></div>
         <div class="change-grid">
@@ -244,13 +255,12 @@
         </div>
         <p class="section-note">근거: <a href="https://developers.cloudflare.com/pages/functions/pricing/" target="_blank" rel="noopener noreferrer">Cloudflare Pages 요금 안내</a> · 공개 앱: <a href="https://rawmaterial-hub-mvp.pages.dev/" target="_blank" rel="noopener noreferrer">rawmaterial-hub-mvp.pages.dev</a></p>
       </main>
-      <footer class="footline"><span>실제 회사 데이터 대신 가상 데모 데이터만 사용</span><span class="page-no">7 / 8</span></footer>
+      <footer class="footline"><span>실제 회사 데이터 대신 가상 데모 데이터만 사용</span><span class="page-no">8 / 9</span></footer>
     </div>
   </section>
-
-  <section class="slide" aria-label="8장 한계와 확장">
+  <section class="slide" aria-label="9장 한계와 확장">
     <div class="frame">
-      <header class="topline"><span>07 · 확장과 현재 한계</span><span>사람·데이터가 늘어날 때</span></header>
+      <header class="topline"><span>08 · 확장과 현재 한계</span><span>사람·데이터가 늘어날 때</span></header>
       <main>
         <div class="section-head"><p class="eyebrow">EXTEND THE MVP</p><h2>다른 사용자나 데이터로 넓히려면 무엇을 바꿀까요?</h2></div>
         <div class="plan-grid">
@@ -260,7 +270,7 @@
         </div>
         <p class="section-note">확장 작업은 현재 MVP에 이미 구현된 기능이 아니라, 다음 버전에서 추가해야 할 변경 사항입니다.</p>
       </main>
-      <footer class="footline"><span>RawMaterial Hub · 김완규 · 분반 01</span><span class="page-no">8 / 8</span></footer>
+      <footer class="footline"><span>RawMaterial Hub · 김완규 · 분반 01</span><span class="page-no">9 / 9</span></footer>
     </div>
   </section>
 
