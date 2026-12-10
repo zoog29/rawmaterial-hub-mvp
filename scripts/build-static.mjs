@@ -28,6 +28,7 @@ const runtimeFiles = [
   'src/sample-data.mjs',
   'src/storage.mjs',
   'templates/RawMaterial-Hub-import-template.csv',
+  'examples/RawMaterial-Hub-import-sample.xlsx',
 ];
 
 await rm(output, { recursive: true, force: true });

@@ -317,7 +317,11 @@ export function deleteTransaction(state, transactionId) {
   if (calculateBatchBalance(existing.batchId, transactions) < 0) {
     return editTransactionResult(state, 'negative-stock');
   }
-  return { ok: true, state: { ...state, transactions } };
+  const hasRemainingTransactions = transactions.some((transaction) => transaction.batchId === existing.batchId);
+  const batches = hasRemainingTransactions
+    ? state.batches
+    : state.batches.filter((batch) => batch.id !== existing.batchId);
+  return { ok: true, state: { ...state, transactions, batches } };
 }
 
 export function buildBatchViewModel(batch, materials, batches, transactions, today = new Date()) {

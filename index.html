@@ -130,7 +130,10 @@
       <section class="panel import-panel" aria-labelledby="import-heading">
         <div class="panel-heading panel-heading-wide">
           <div><p class="section-kicker">BULK INTAKE</p><h2 id="import-heading">엑셀로 입고·시험 건 일괄 등록</h2></div>
-          <a id="import-template" class="button button-secondary" href="templates/RawMaterial-Hub-import-template.csv" download>엑셀 서식 다운로드</a>
+          <div class="import-downloads">
+            <a id="import-sample" class="button button-primary" href="examples/RawMaterial-Hub-import-sample.xlsx" download>예시 Excel 다운로드</a>
+            <a id="import-template" class="button button-secondary" href="templates/RawMaterial-Hub-import-template.csv" download>빈 CSV 서식</a>
+          </div>
         </div>
         <p class="help-text">서식에 맞춘 .xlsx 또는 UTF-8 .csv를 선택하세요. 파일은 15 MB·5,000행까지 지원합니다. 필수 값과 날짜·수량·중복을 먼저 검사하며, 오류가 있으면 전체 파일을 등록하지 않습니다. 데이터는 이 브라우저에 저장됩니다.</p>
         <div class="import-controls">

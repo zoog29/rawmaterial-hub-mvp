@@ -1,128 +1,265 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="RawMaterial Hub 기말 프로젝트 발표 자료">
-<title>RawMaterial Hub · 기말 프로젝트</title>
-<style>
-:root{color-scheme:light;--paper:#f3eee2;--white:#fffdf7;--navy:#09223f;--blue:#245c9e;--olive:#5d6c58;--ink:#172536;--muted:#596775;--line:#cfd6dc;--red:#a63d33;--scale:1}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d8dde2;color:var(--ink);font-family:"Aptos","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
-body{display:block}.stage{position:fixed;left:calc(50% - 960px);top:calc(50% - 540px);width:1920px;height:1080px;overflow:hidden;transform:scale(var(--scale));transform-origin:center center;background:var(--paper);box-shadow:0 20px 80px #1725362b}.slides{display:flex;width:15360px;height:1080px;transition:transform .32s ease;transform:translateX(var(--offset,0px))}.slide{position:relative;flex:0 0 1920px;width:1920px;height:1080px;padding:72px 104px 76px;display:flex;flex-direction:column;background:var(--paper);border-right:1px solid var(--line)}
-.topline,.footline{display:flex;align-items:center;justify-content:space-between;gap:24px}.topline{font-size:18px;font-weight:700;letter-spacing:.08em;color:var(--muted)}.brand{color:var(--blue)}.main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0 26px}.eyebrow{margin:0 0 20px;color:var(--blue);font-size:19px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}h1,h2,h3,p{margin-top:0}h1{max-width:1120px;margin-bottom:26px;color:var(--navy);font-size:84px;line-height:1.1;letter-spacing:-.05em}h2{max-width:1360px;margin:0 0 26px;color:var(--navy);font-size:58px;line-height:1.18;letter-spacing:-.035em}h3{margin:0 0 12px;color:var(--navy);font-size:28px;line-height:1.25}.lede{max-width:1200px;margin:0;color:var(--muted);font-size:28px;line-height:1.55}.footline{font-size:16px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}.page-number{font-variant-numeric:tabular-nums;font-weight:800;color:var(--navy)}
-.cover .main{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:64px}.cover h1 span{color:var(--blue)}.cover-panel{padding:34px 38px;border-top:5px solid var(--blue);background:var(--white)}.cover-panel p{margin:0 0 10px;color:var(--muted);font-size:18px;font-weight:800;letter-spacing:.12em}.cover-panel a{color:var(--navy);font-size:30px;font-weight:800;text-decoration-thickness:2px;text-underline-offset:5px}.cover-panel .note{margin-top:14px;font-size:18px;font-weight:400;letter-spacing:0;line-height:1.55}.meta{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:30px;font-size:20px;color:var(--muted)}.meta b{color:var(--navy)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}.panel{padding:30px 32px;background:var(--white);border:1px solid var(--line)}.panel p,.panel li{font-size:22px;line-height:1.55}.panel p:last-child{margin-bottom:0}.label{display:inline-block;margin-bottom:18px;color:var(--blue);font-size:16px;font-weight:800;letter-spacing:.12em}.big-stat{margin:8px 0 12px;color:var(--blue);font-size:56px;font-weight:800;line-height:1}.small-note{color:var(--muted);font-size:17px!important}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}.step{min-height:195px;padding:22px 24px;background:var(--white);border-top:4px solid var(--blue)}.step-num{font-size:16px;font-weight:800;color:var(--blue)}.step h3{margin-top:12px}.step p{margin:0;color:var(--muted);font-size:18px;line-height:1.5}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);align-items:stretch;gap:12px;margin-top:24px}.flow .step{min-height:235px}.flow-arrow{align-self:center;text-align:center;color:var(--blue);font-size:36px;font-weight:800}.evidence{display:grid;grid-template-columns:1fr 1fr;gap:24px}.ledger{width:100%;border-collapse:collapse;background:var(--white);font-size:21px}.ledger th,.ledger td{padding:16px 18px;border-bottom:1px solid var(--line);text-align:left}.ledger th{color:var(--muted);font-size:16px}.total{margin-top:18px;padding:18px 24px;background:var(--navy);color:var(--white);font-size:24px;font-weight:800}.code{padding:20px 24px;background:#132b43;color:#eef4f7;font:21px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}.rule-list{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rule{padding:22px 24px;border-left:4px solid var(--olive);background:var(--white)}.rule b{display:block;margin-bottom:8px;color:var(--navy);font-size:22px}.rule span{font-size:18px;line-height:1.5;color:var(--muted)}.honest{padding:20px 24px;background:#f7e9e6;border-left:5px solid var(--red);font-size:20px;line-height:1.5;color:#612b26}.foot-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.muted{color:var(--muted)}.limit{padding:18px 22px;background:#e9ece8;border-left:4px solid var(--olive);font-size:20px;line-height:1.5}.nav{position:fixed;z-index:10;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #9aa7b1;border-radius:999px;background:#fffdf7ed;box-shadow:0 4px 16px #09223f18}.nav button{width:42px;height:42px;border:0;border-radius:50%;background:var(--navy);color:#fff;font-size:20px;cursor:pointer}.nav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.nav output{min-width:78px;text-align:center;font-size:15px;font-weight:800;color:var(--navy)}
-a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
-@media(prefers-reduced-motion:reduce){.slides{transition:none}}
-@media print{html,body{width:auto;height:auto;overflow:visible;background:#fff}.stage{position:static;left:auto;top:auto;width:100%;height:auto;overflow:visible;transform:none;box-shadow:none}.slides{display:block;width:auto;height:auto;transform:none!important;transition:none}.slide{width:100vw;height:56.25vw;page-break-after:always;break-after:page}.nav{display:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="RawMaterial Hub 기말 MVP 발표 자료">
+  <title>RawMaterial Hub — MVP 구현 결과</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #256ef4;
+      --blue-dark: #174ea6;
+      --blue-pale: #eaf1fe;
+      --navy: #172b4d;
+      --ink: #1b1b1b;
+      --muted: #515967;
+      --line: #d8dee8;
+      --canvas: #f5f7fa;
+      --paper: #ffffff;
+      --green: #176b45;
+      --green-pale: #eaf7ef;
+      --amber: #7a4d00;
+      --amber-pale: #fff4d6;
+      --red: #a51d16;
+      --red-pale: #fff0ef;
+      --font: "Noto Sans KR", Pretendard, "Malgun Gothic", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--canvas); }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-family: var(--font); }
+    .slide {
+      min-height: 100vh;
+      padding: clamp(24px, 4.6vh, 52px) clamp(22px, 6vw, 92px);
+      display: flex;
+      flex-direction: column;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--line);
+    }
+    .frame { width: min(100%, 1320px); margin: auto; }
+    .topline, .footline { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .topline { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+    .eyebrow { margin: 0 0 12px; color: var(--blue-dark); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 18px; color: var(--navy); font-size: clamp(38px, 5vw, 66px); line-height: 1.18; letter-spacing: -.045em; font-weight: 800; }
+    h2 { margin-bottom: 10px; color: var(--navy); font-size: clamp(30px, 3.6vw, 46px); line-height: 1.25; letter-spacing: -.035em; }
+    h3 { margin-bottom: 8px; color: var(--navy); font-size: 19px; line-height: 1.35; }
+    .lede { max-width: 730px; margin-bottom: 0; color: var(--muted); font-size: clamp(17px, 1.8vw, 22px); line-height: 1.65; }
+    .footline { margin-top: 26px; color: var(--muted); font-size: 12px; }
+    .page-no { color: var(--navy); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pill { display: inline-flex; align-items: center; min-height: 30px; padding: 5px 10px; border: 1px solid #b9cdf4; border-radius: 6px; background: var(--blue-pale); color: var(--blue-dark); font-size: 12px; font-weight: 700; }
+    .card { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+    .cover { background: var(--paper); }
+    .cover .frame { display: flex; flex-direction: column; }
+    .cover-main { flex: 1; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(24px, 5vw, 70px); padding: clamp(36px, 7vh, 76px) 0; }
+    .cover h1 { max-width: 780px; }
+    .cover h1 span { color: var(--blue); }
+    .demo-card { padding: clamp(22px, 3vw, 38px); border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 6px; background: var(--canvas); }
+    .demo-card .label { margin: 0 0 12px; color: var(--blue-dark); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+    .demo-card strong { display: block; margin-bottom: 8px; color: var(--navy); font-size: clamp(23px, 2.6vw, 32px); line-height: 1.3; }
+    .demo-card strong a { color: inherit; text-decoration: none; }
+    .demo-card strong a:hover { text-decoration: underline; }
+    .demo-card strong a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    .demo-card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .cover-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .cover-meta b { color: var(--navy); }
+    .section-head { margin-bottom: clamp(20px, 4vh, 38px); }
+    .section-head .lede { font-size: 17px; }
+    .flow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .flow-card { min-height: 245px; padding: 22px 20px; }
+    .flow-number { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 20px; border-radius: 50%; background: var(--blue-pale); color: var(--blue-dark); font-size: 13px; font-weight: 800; }
+    .flow-card p, .change-card p, .evidence-card p, .role-card p { margin-bottom: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .feature-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .change-grid { display: grid; grid-template-columns: .88fr 1.12fr; gap: 18px; }
+    .change-card { padding: 22px; }
+    .plain-list { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .plain-list li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; color: var(--ink); font-size: 15px; line-height: 1.55; }
+    .check { color: var(--blue); font-weight: 800; }
+    .reason { display: inline-block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .evidence-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .evidence-card { min-height: 280px; padding: 21px; display: flex; flex-direction: column; }
+    .evidence-card .tag { margin-bottom: 16px; color: var(--blue-dark); font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+    .evidence-card .result { margin: 4px 0 12px; color: var(--blue-dark); font-size: clamp(24px, 2.7vw, 36px); line-height: 1.2; font-weight: 800; }
+    .evidence-card .proof { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .search-footnote { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .suite { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-top: 16px; padding: 15px 18px; border: 1px solid #b9dfc7; border-radius: 6px; background: var(--green-pale); color: var(--green); }
+    .suite strong { font-size: 18px; }
+    .suite span { font-size: 13px; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .role-card { padding: 20px; }
+    .role-card .role-label { margin-bottom: 8px; color: var(--blue-dark); font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+    .collab { padding: 19px 22px; border-left: 4px solid var(--blue); border-radius: 0 6px 6px 0; background: var(--paper); }
+    .collab h3 { margin-bottom: 10px; }
+    .collab p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .plan-card { min-height: 205px; padding: 22px; }
+    .plan-card .plan-label { margin-bottom: 12px; color: var(--blue-dark); font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+    .plan-card p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+
+    @media (min-width: 1600px) {
+      .frame { width: min(100%, 1440px); }
+      .slide { padding-top: 5vh; padding-bottom: 5vh; }
+    }
+    @media (max-width: 900px) {
+      .cover-main { grid-template-columns: 1fr; }
+      .flow-grid { grid-template-columns: repeat(2, 1fr); }
+      .change-grid { grid-template-columns: 1fr; }
+      .evidence-grid { grid-template-columns: 1fr; }
+      .evidence-card { min-height: 0; }
+      .plan-grid { grid-template-columns: 1fr; }
+      .plan-card { min-height: 0; }
+    }
+    @media (max-width: 600px) {
+      .slide { padding: 22px 18px; }
+      .topline, .footline { align-items: flex-start; }
+      .topline { font-size: 10px; }
+      .flow-grid, .role-grid { grid-template-columns: 1fr; }
+      .flow-card { min-height: 0; }
+      .cover-meta { flex-direction: column; gap: 8px; }
+      .suite { align-items: flex-start; flex-direction: column; gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    h1, h2, h3, .lede, .flow-card p, .change-card p, .evidence-card p, .role-card p, .plan-card p, .collab p, .demo-card p { word-break: keep-all; overflow-wrap: anywhere; }
+    .demo-links { display: grid; gap: 8px; margin-top: 14px; }
+    .demo-links a { color: var(--blue-dark); font-size: 15px; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .demo-links a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .section-note { margin: 18px 0 0; padding: 14px 16px; border-left: 4px solid var(--blue); background: var(--blue-pale); color: var(--navy); font-size: 14px; line-height: 1.55; }</style>
 </head>
 <body>
-<div class="stage" id="stage">
-<div class="slides" id="slides">
-<section class="slide cover" id="slide-1" aria-label="1장 RawMaterial Hub 소개">
-<header class="topline"><span>기말 프로젝트 · AX 업무 흐름 개선</span><span class="brand">RAWMATERIAL HUB</span></header>
-<main class="main">
-<div><p class="eyebrow">Raw material inventory · test batches</p><h1>원료 수불부 판단을<br><span>한 흐름으로</span></h1><p class="lede">원료별·시험번호별로 흩어진 재고 정보를 입고·시험 건 단위로 찾고, 확인하고, 기록하는 앱입니다.</p><div class="meta"><span><b>발표자</b> · 김완규</span><span><b>분반</b> · 01</span><span><b>데모</b> · 가상 원료 10종</span></div></div>
-<aside class="cover-panel"><p>써보기 · 공개 웹앱</p><a href="https://rawmaterial-hub-mvp.pages.dev/" target="_blank" rel="noopener noreferrer">RawMaterial Hub 열기 ↗</a><p style="margin-top:20px">시연 영상 · 가상 데이터 흐름</p><a href="https://www.youtube.com/watch?v=g420g_OcDFo" target="_blank" rel="noopener noreferrer">시연영상 자막 보기 ↗</a><p style="margin-top:20px">소스 저장소</p><a href="https://github.com/zoog29/rawmaterial-hub-mvp" target="_blank" rel="noopener noreferrer">GitHub에서 소스 보기 ↗</a><div class="note">앱은 가상 데이터로 시작하며, 입력 데이터는 각 브라우저의 로컬 저장소에만 남습니다.</div></aside>
-</main><footer class="footline"><span>테스트 데이터 기반 · 현업 실사용 전</span><span class="page-number">01 / 08</span></footer>
-</section>
-<section class="slide" id="slide-2" aria-label="2장 대상 사용자와 기존 업무">
-<header class="topline"><span>01 · 사용자와 기존 업무</span><span>문제 가설은 과거 업무 경험 기반</span></header>
-<main class="main"><p class="eyebrow">WHO & BEFORE</p><h2>원부자재 수불부를 관리하는 실무자</h2><div class="two">
-<article class="panel"><span class="label">대상 사용자</span><h3>입고·출고 기록과 주문 판단을 맡는 담당자</h3><p>입출고가 생길 때마다 기록하고, 주문할 재고가 충분한지 확인합니다.</p><p class="small-note">사용 빈도: 업무 발생 때마다(보통 매일) · 재고 파악에도 수시로 확인</p></article>
-<article class="panel"><span class="label">바꾸기 전</span><h3>원료별 파일 + 시험번호별 시트</h3><p>정보가 여러 Excel 파일·시트에 나뉘어 한 번에 재고와 시험 상태를 판단하기 어려웠습니다.</p><p class="big-stat">약 1–2시간</p><p class="small-note">발표자 과거 경험에 따른 근무일 추정치이며, 시간 측정값은 아닙니다.</p></article>
-</div><p class="honest" style="margin-top:20px">현재 목표 사용자는 실무 가설입니다. 과거 직장 경험을 바탕으로 문제를 정리했으며, 현업 사용자 관찰·시간 측정은 아직 진행하지 않았습니다.</p></main>
-<footer class="footline"><span>AX 관점 · 분산 기록을 통합해 판단 단계를 줄임</span><span class="page-number">02 / 08</span></footer>
-</section>
-<section class="slide" id="slide-3" aria-label="3장 에이전트 업무와 사람 확인">
-<header class="topline"><span>02 · 에이전트와 사람의 확인</span><span>로컬 검토 · 승인형 흐름</span></header>
-<main class="main"><p class="eyebrow">AGENT + HUMAN CHECKPOINT</p><h2>파일을 점검하고, 사람 확인 후에만 반영합니다</h2><div class="flow">
-<article class="step"><span class="step-num">01 · 입력</span><h3>Excel / CSV</h3><p>사용자가 원료·입고·시험 정보를 담은 파일을 선택합니다.</p></article><div class="flow-arrow" aria-hidden="true">→</div>
-<article class="step"><span class="step-num">02 · 도구 실행</span><h3>Hermes 검토 스킬</h3><p>로컬 스크립트가 필수 열, 날짜, 수량, 중복을 검사합니다.</p></article><div class="flow-arrow" aria-hidden="true">→</div>
-<article class="step"><span class="step-num">03 · 승인 지점</span><h3>사람이 확인</h3><p>오류 보고서를 보고, CSV 내보내기와 앱 등록을 승인합니다.</p></article>
-</div><div class="two" style="margin-top:20px"><div class="code">검토 → 오류 행·열만 보고
-사용자 승인 → 새 CSV 생성
-앱 미리보기 → 사용자가 등록 확정</div><div class="honest">검증 시나리오: 잘못된 날짜(2026-02-30)를 넣으면 행 오류로 거부하고 전체 가져오기를 취소합니다. 스프레드시트 내용은 외부 서버로 보내지 않습니다.</div></div></main>
-<footer class="footline"><span>AI 에이전트는 로컬 검토 도구를 실행하고, 사람은 최종 등록을 승인</span><span class="page-number">03 / 08</span></footer>
-</section>
-<section class="slide" id="slide-4" aria-label="4장 정확성 근거">
-<header class="topline"><span>03 · 결과가 맞다는 근거</span><span>자동 테스트와 경계 사례</span></header>
-<main class="main"><p class="eyebrow">EVIDENCE · SYNTHETIC DATA</p><h2>재고는 시험번호별로 계산하고, 잘못된 입력은 멈춥니다</h2><div class="evidence">
-<div><table class="ledger"><thead><tr><th>입고·시험 건</th><th>입고</th><th>출고</th><th>잔량</th></tr></thead><tbody><tr><td>Alpha Raw · QC-101</td><td>60</td><td>30</td><td>30</td></tr><tr><td>Alpha Raw · QC-148</td><td>40</td><td>0</td><td>40</td></tr></tbody></table><div class="total">같은 로트여도 건별 잔량 분리 · 총 잔량 70개</div><p class="small-note" style="margin-top:12px">근거: `records outbound only against the selected receipt/test batch` 테스트 통과</p></div>
-<div><div class="panel"><span class="label">검증 02 · 입력 오류</span><h3>유효하지 않은 날짜를 전체 가져오기 전에 차단</h3><div class="code">입고일: 2026-02-30
-결과: 유효하지 않은 날짜 → 행 오류
-처리: 전체 파일 등록 취소</div><p class="small-note" style="margin-top:14px">원본 상태가 바뀌지 않는 all-or-nothing 검증 테스트 통과</p></div><div class="total">현재 자동 테스트 69 / 69 통과</div></div>
-</div></main>
-<footer class="footline"><span>테스트는 가상 데이터·결정 규칙에 대한 검증이며, 현업 시스템 결과 검증은 아님</span><span class="page-number">04 / 08</span></footer>
-</section>
-<section class="slide" id="slide-5" aria-label="5장 도메인 전문지식">
-<header class="topline"><span>04 · 업무·분야 지식</span><span>기록 규칙이 제품 동작에 반영됨</span></header>
-<main class="main"><p class="eyebrow">DOMAIN RULES</p><h2>수불 판단 기준을 화면과 검증 규칙으로 옮겼습니다</h2><div class="rule-list">
-<div class="rule"><b>입고·시험 건을 합치지 않음</b><span>같은 원료·로트여도 시험번호와 입고 건이 다르면 재고를 따로 계산합니다.</span></div>
-<div class="rule"><b>출고 전 적합·기한 확인</b><span>시험 상태가 적합이고 유효기간이 지나지 않은 건에서만 출고를 허용합니다.</span></div>
-<div class="rule"><b>수량은 선택한 건의 잔량 안에서</b><span>다른 입고 건의 잔량을 빌려 쓰지 않고, 음수 재고를 차단합니다.</span></div>
-<div class="rule"><b>시험·유효기간 날짜 검증</b><span>유효기간은 입고일 이전일 수 없고, 결과 통보일은 의뢰일보다 앞설 수 없습니다.</span></div>
-</div><p class="honest" style="margin-top:24px">이 기준은 과거 원료 수불부 업무에서 중요했던 분리·상태 확인 문제를 반영한 프로토타입 규칙입니다. 회사별 SOP·GMP 요구와 공식 기록으로 검증되지는 않았습니다.</p></main>
-<footer class="footline"><span>도메인 지식 반영 지점 · 모델링, 입력 검증, 출고 판정</span><span class="page-number">05 / 08</span></footer>
-</section>
-<section class="slide" id="slide-6" aria-label="6장 사용자 검증">
-<header class="topline"><span>05 · 사용자 반응</span><span>실사용 검증 현황</span></header>
-<main class="main"><p class="eyebrow">USER FEEDBACK</p><h2>다른 사용자가 써 본 반응은 아직 없습니다</h2><div class="two">
-<div class="panel"><span class="label">현재 사실</span><p class="big-stat">아직 없음</p><p>발표자 외 사용자의 실사용 및 인터뷰는 진행하지 않았습니다.</p></div>
-<div class="panel"><span class="label">다음 검증</span><h3>수불부 담당자 1명에게 같은 입고·출고 사례를 요청</h3><p>분리된 Excel을 찾는 시간, 재고 판단 오류, 엑셀 가져오기 과정에서 막힌 지점을 기록합니다.</p><p class="small-note">아직 계획 단계이며, 사용 결과로 표현하지 않습니다.</p></div>
-</div></main><footer class="footline"><span>외부 사용자 검증을 완료했다고 주장하지 않음</span><span class="page-number">06 / 08</span></footer>
-</section>
-<section class="slide" id="slide-7" aria-label="7장 운영과 지속가능성">
-<header class="topline"><span>06 · 운영과 비용</span><span>현재는 정적 웹앱 · 브라우저 로컬 저장</span></header>
-<main class="main"><p class="eyebrow">OPERATE & SUSTAIN</p><h2>운영은 단순하지만, 데이터 공유·백업은 제공하지 않습니다</h2><div class="foot-grid">
-<div class="panel"><span class="label">계속 돌리는 방법</span><p><b>데이터 갱신</b> · 담당자가 입고·출고를 직접 등록하거나 정해진 Excel 서식을 가져옵니다.</p><p><b>담당자</b> · 현재는 사용자 본인이 데이터를 입력하고 시험·기한을 확인합니다.</p><p><b>자동화</b> · 정기 실행이나 알림은 아직 없습니다. Hermes 검토는 파일을 가져올 때 호출합니다.</p></div>
-<div class="panel"><span class="label">월 비용과 저장</span><p><b>외부 API/DB</b> · 사용하지 않음 (현재 비용 0원).</p><p><b>공개 호스팅</b> · 정적 무료 플랜을 준비 중이며, 실제 배포·사용량은 확인 전입니다.</p><p><b>저장</b> · localStorage, 브라우저·기기별 분리. 서버 동기화와 백업 없음.</p></div>
-</div><p class="small-note" style="margin-top:18px">이 앱의 월 비용은 운영 견적이 아니라 현재 구현 구조 기준이며, 유료 기능·무료 한도 초과 비용은 별도 검토가 필요합니다.</p></main>
-<footer class="footline"><span>데이터 갱신은 수동 · 정기 실행 및 장애 알림 미구현</span><span class="page-number">07 / 08</span></footer>
-</section>
-<section class="slide" id="slide-8" aria-label="8장 확장성과 한계">
-<header class="topline"><span>07 · 확장 방법과 한계</span><span>현재의 경계부터 공개</span></header>
-<main class="main"><p class="eyebrow">SCALE & LIMITS</p><h2>입력 양식은 확장할 수 있지만, 공유 운영에는 기반이 더 필요합니다</h2><div class="two">
-<div class="panel"><span class="label">확장 방법</span><h3>새 원료와 입고 건</h3><p>서식 열 이름과 상태 규칙을 유지하면 다른 원료·입고 건을 가져올 수 있습니다. 파일당 최대 5,000행, 15 MB로 제한해 검토합니다.</p><h3 style="margin-top:20px">공유 사용으로 넓히기</h3><p>서버 DB, 로그인·권한, 변경 이력, 백업을 추가하고 회사별 SOP와 데이터 맵을 설정해야 합니다.</p></div>
-<div class="panel"><span class="label">현재 한계</span><div class="limit">브라우저별 localStorage라 동료와 재고를 공유할 수 없고, 브라우저 데이터를 지우면 기록이 사라질 수 있습니다.</div><p style="margin-top:18px">ERP 연동, 회사 실제 데이터 권한, GMP 공식 기록, 다중 사용자 감사 추적은 포함되지 않습니다.</p></div>
-</div><p class="honest" style="margin-top:22px">현재 공개 시연은 가상 데이터만 사용합니다. 실제 회사 자료를 권한 확인 없이 배포된 앱에 입력하지 않습니다.</p></main>
-<footer class="footline"><span>다음 단계 · 사용자 테스트 → 동기화·권한 설계 → 현업 기준 검토</span><span class="page-number">08 / 08</span></footer>
-</section>
-</div></div>
-<nav class="nav" aria-label="슬라이드 이동"><button id="previous" type="button" aria-label="이전 슬라이드">←</button><output id="counter" aria-live="polite">1 / 8</output><button id="next" type="button" aria-label="다음 슬라이드">→</button></nav>
-<script>
-(() => {
-  const count = 8;
-  const slides = document.querySelector('#slides');
-  const counter = document.querySelector('#counter');
-  const storage = (() => { try { return window.localStorage; } catch { return { getItem: () => null, setItem: () => {} }; } })();
-  let current = Number(storage.getItem('rawmaterial-hub-final-slide') || 0);
-  current = Number.isInteger(current) ? Math.max(0, Math.min(count - 1, current)) : 0;
-  function fit() {
-    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    document.documentElement.style.setProperty('--scale', String(scale));
-  }
-  function show(index) {
-    current = Math.max(0, Math.min(count - 1, index));
-    slides.style.setProperty('--offset', `${-current * 1920}px`);
-    counter.value = `${current + 1} / ${count}`;
-    counter.textContent = counter.value;
-    storage.setItem('rawmaterial-hub-final-slide', String(current));
-  }
-  document.querySelector('#previous').addEventListener('click', () => show(current - 1));
-  document.querySelector('#next').addEventListener('click', () => show(current + 1));
-  document.addEventListener('keydown', (event) => {
-    if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
-    if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
-    if (event.key === 'Home') show(0);
-    if (event.key === 'End') show(count - 1);
-  });
-  window.addEventListener('resize', fit);
-  fit();
-  show(current);
-})();
-</script>
+  <section class="slide cover" aria-label="1장 프로젝트 소개">
+    <div class="frame">
+      <header class="topline"><span>기말 프로젝트 · MVP 구현 결과</span><span>RAWMATERIAL HUB</span></header>
+      <main class="cover-main">
+        <div>
+          <p class="eyebrow">원료 재고 · 시험 통합 관리</p>
+          <h1>원료의 입고부터<br><span>시험과 재고</span>까지</h1>
+          <p class="lede">입고·시험 건별 기록을 한곳에서 찾고, 재고와 유효기간을 확인하는 브라우저 MVP입니다.</p>
+        </div>
+        <aside class="demo-card" aria-label="공개 앱, 시연 영상, 소스 링크">
+          <p class="label">DEMO · PROJECT LINKS</p>
+          <strong><a href="https://rawmaterial-hub-mvp.pages.dev/" target="_blank" rel="noopener noreferrer">공개 앱 열기 ↗</a></strong>
+          <p>접속이 되지 않으면 시연 영상에서 가상 데이터 흐름을 확인하세요.</p>
+          <div class="demo-links">
+            <a href="https://www.youtube.com/watch?v=g420g_OcDFo" target="_blank" rel="noopener noreferrer">시연 영상 보기 ↗</a>
+            <a href="https://github.com/zoog29/rawmaterial-hub-mvp" target="_blank" rel="noopener noreferrer">공개 소스 저장소 ↗</a>
+          </div>
+        </aside>
+      </main>
+      <div class="cover-meta"><span><b>이름</b> · 김완규</span><span><b>분반</b> · 01</span><span><b>데이터</b> · 가상 원료 10종</span></div>
+      <footer class="footline"><span>가상 데이터 기반 · 현업 실사용 전</span><span class="page-no">1 / 8</span></footer>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="2장 사용자와 업무 흐름">
+    <div class="frame">
+      <header class="topline"><span>01 · 사용자와 업무</span><span>원료 담당자 관점</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">USER & WORKFLOW</p><h2>흩어진 기록을 찾아 재고와 시험 상태를 함께 확인합니다</h2><p class="lede">대상은 원부자재 수불부를 관리하며 입고·출고와 주문 판단을 맡는 실무자입니다.</p></div>
+        <div class="flow-grid">
+          <article class="card flow-card"><span class="flow-number">01</span><h3>기록 찾기</h3><p>원료명·로트번호·시험번호로 입고·시험 건을 검색합니다.</p></article>
+          <article class="card flow-card"><span class="flow-number">02</span><h3>재고 판단</h3><p>입출고 내역을 건별로 계산해 잔량을 확인하고, 초과 출고를 막습니다.</p></article>
+          <article class="card flow-card"><span class="flow-number">03</span><h3>상태 확인</h3><p>시험 상태와 유효기간을 함께 살펴 출고 가능 여부를 확인합니다.</p></article>
+        </div>
+        <p class="section-note">문제 가설은 발표자의 과거 업무 경험을 바탕으로 정리했습니다. 현업 사용자 인터뷰와 시간 측정은 아직 진행하지 않았습니다.</p>
+      </main>
+      <footer class="footline"><span>AX 관점 · 기록 검색과 판단 흐름을 한 화면으로 연결</span><span class="page-no">2 / 8</span></footer>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="3장 엑셀 일괄 등록">
+    <div class="frame">
+      <header class="topline"><span>02 · 엑셀 입력과 사람 승인</span><span>실제 동작을 파일로 확인</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">XLSX · PREVIEW · CONFIRM</p><h2>엑셀을 먼저 검증하고, 사용자가 등록을 확정합니다</h2><p class="lede">예시 파일은 앱에서 바로 내려받아 가져오기 기능을 시험할 수 있습니다.</p></div>
+        <div class="flow-grid">
+          <article class="card flow-card"><span class="flow-number">01</span><h3>예시 파일 선택</h3><p>정해진 10개 열과 가상 원료 2개 행을 담은 XLSX를 선택합니다.</p></article>
+          <article class="card flow-card"><span class="flow-number">02</span><h3>전체 행 확인</h3><p>필수값·날짜·수량·시험 상태·중복을 검사하고 오류가 있으면 전체 등록을 멈춥니다.</p></article>
+          <article class="card flow-card"><span class="flow-number">03</span><h3>미리보기 후 등록</h3><p>검증 결과를 사람이 확인한 뒤에만 명시적 버튼으로 앱에 반영합니다.</p></article>
+        </div>
+        <div class="feature-strip"><span class="pill">가상 예시 2행 · 적합 25개</span><span class="pill">진행 중 40개</span><a class="pill" href="../examples/RawMaterial-Hub-import-sample.xlsx" download>예시 Excel 다운로드 ↗</a></div>
+        <p class="section-note">같은 예시를 이미 등록한 뒤 다시 불러오면 중복으로 거부됩니다. 데이터는 이 브라우저의 localStorage에 저장됩니다.</p>
+      </main>
+      <footer class="footline"><span>가져오기 전 미리보기 · 사용자가 최종 반영</span><span class="page-no">3 / 8</span></footer>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="4장 정확성 근거">
+    <div class="frame">
+      <header class="topline"><span>03 · 정확성 근거</span><span>자동 테스트와 경계 조건</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">EVIDENCE</p><h2>잘못된 입력은 멈추고, 재고는 입고·시험 건별로 계산합니다</h2></div>
+        <div class="evidence-grid">
+          <article class="card evidence-card"><div class="tag">검증 01 · 회귀 테스트</div><h3>핵심 규칙과 입력 흐름</h3><div class="result">70 / 70 통과</div><p>Node.js 내장 테스트 러너로 검색·재고·날짜·엑셀 검증·에이전트 검토 흐름을 확인했습니다.</p><div class="proof">근거: 전체 테스트 실행 결과 · 70개 통과</div></article>
+          <article class="card evidence-card"><div class="tag">검증 02 · 재고 정확성</div><h3>선택한 건의 잔량만 출고</h3><div class="result">총 잔량 70개</div><p>QC-101 60개에서 30개 출고 후 잔량 30개, QC-148은 40개를 별도로 유지합니다.</p><div class="proof">근거: 건별 출고·재고 초과 차단 테스트</div></article>
+          <article class="card evidence-card"><div class="tag">검증 03 · 잘못된 파일</div><h3>오류가 있으면 전부 취소</h3><div class="result">부분 반영 없음</div><p>유효하지 않은 날짜나 중복 행이 있으면 미리보기 오류로 알리고 전체 가져오기를 거부합니다.</p><div class="proof">근거: XLSX 예시 2행 파싱·검증, 오류·중복 회귀 테스트</div></article>
+        </div>
+      </main>
+      <footer class="footline"><span>자동 테스트는 구현 규칙 검증이며 현업 시스템 적합성 검증은 아님</span><span class="page-no">4 / 8</span></footer>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="5장 사람과 에이전트의 역할">
+    <div class="frame">
+      <header class="topline"><span>04 · 에이전트 활용</span><span>사람이 최종 승인</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">HUMAN + AGENT</p><h2>에이전트는 점검을 돕고, 등록 여부는 사람이 결정합니다</h2></div>
+        <div class="role-grid">
+          <article class="card role-card"><div class="role-label">사람 · 기준과 승인</div><h3>업무 규칙을 정하고 오류를 검토</h3><p>사용자는 가져올 파일을 고르고, 검증 결과를 확인한 다음 앱 등록을 명시적으로 확정합니다.</p></article>
+          <article class="card role-card"><div class="role-label">Hermes · 검토 보조</div><h3>로컬 도구로 파일을 검사</h3><p>검토 스킬은 필수 열·날짜·수량·중복을 확인합니다. 새 CSV 출력은 승인 옵션이 있어야 진행됩니다.</p></article>
+        </div>
+        <div class="collab"><h3>승인 흐름</h3><p><b>파일 선택</b> → 로컬 검토 → 오류·통과 건 확인 → 사람이 출력 승인 → 앱 미리보기 → 사람이 등록 확정. 스프레드시트 내용은 검토 과정에서 외부 서버로 보내지 않습니다.</p></div>
+        <p class="reason">에이전트는 자동으로 회사 기록을 수정하거나 등록하지 않습니다.</p>
+      </main>
+      <footer class="footline"><span>사람의 승인 지점은 파일 내보내기와 앱 반영 직전</span><span class="page-no">5 / 8</span></footer>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="6장 도메인 규칙과 사용자 검증">
+    <div class="frame">
+      <header class="topline"><span>05 · 도메인 기준과 반응</span><span>현재 검증 범위 공개</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">DOMAIN RULES</p><h2>수불 업무에서 중요한 분리·상태·기간 규칙을 반영했습니다</h2></div>
+        <div class="change-grid">
+          <article class="card change-card"><h3>앱에 반영된 규칙</h3><ul class="plain-list"><li><span class="check">01</span><span>같은 원료·로트라도 시험번호별 잔량은 따로 계산</span></li><li><span class="check">02</span><span>선택한 입고·시험 건보다 많은 출고는 차단</span></li><li><span class="check">03</span><span>부적합·시험 미완료·기간 만료 건은 출고 제한</span></li><li><span class="check">04</span><span>유효기간과 결과 통보일의 날짜 순서를 검증</span></li></ul></article>
+          <article class="card change-card"><h3>현업 검증 상태</h3><p><span class="pill">아직 없음</span></p><p>발표자 외 사용자의 실사용·인터뷰는 아직 진행하지 않았습니다. 실제 회사 SOP·GMP 요구나 공식 기록으로 검증되지 않았습니다.</p><p class="reason">다음 단계: 담당자와 같은 입고·출고 사례를 함께 시험하고, 작업 시간과 오류 지점을 기록합니다.</p></article>
+        </div>
+      </main>
+      <footer class="footline"><span>도메인 지식은 프로토타입 규칙이며 회사 절차를 대체하지 않음</span><span class="page-no">6 / 8</span></footer>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="7장 배포와 지속 운영">
+    <div class="frame">
+      <header class="topline"><span>06 · 배포와 운영</span><span>로컬 개발과 공개 호스팅은 다름</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">PUBLISH & OPERATE</p><h2>localhost는 개발 확인용이고, Cloudflare Pages는 공개 접속용입니다</h2><p class="lede">현재 코드는 정적 웹앱입니다. 공개 주소에서 접속할 수 있어도 데이터는 브라우저별로 분리됩니다.</p></div>
+        <div class="change-grid">
+          <article class="card change-card"><h3>실행 위치</h3><ul class="plain-list"><li><span class="check">LOCAL</span><span>localhost:8000 / 8001은 이 컴퓨터의 미리보기 주소라 다른 사람은 접속할 수 없습니다.</span></li><li><span class="check">WEB</span><span>Cloudflare Pages는 정적 파일을 공개 URL로 제공하기 위한 호스팅입니다.</span></li><li><span class="check">URL</span><span><a href="https://rawmaterial-hub-mvp.pages.dev/" target="_blank" rel="noopener noreferrer">rawmaterial-hub-mvp.pages.dev ↗</a></span></li></ul></article>
+          <article class="card change-card"><h3>운영 경계</h3><ul class="plain-list"><li><span class="check">저장</span><span>localStorage · 브라우저와 기기마다 별도 저장</span></li><li><span class="check">공유</span><span>계정·서버 DB·백업·동료 간 동기화는 없음</span></li><li><span class="check">비용</span><span>앱에서 외부 DB/API는 사용하지 않음. 호스팅 요금과 무료 한도는 계정에서 별도 확인.</span></li></ul></article>
+        </div>
+        <p class="section-note">공개 Pages 주소에서 앱 화면과 예시 Excel 파일 다운로드 응답을 확인했습니다. 제출 전에는 다른 브라우저나 네트워크에서도 접속을 다시 확인하세요.</p>
+      </main>
+      <footer class="footline"><span>실제 회사 데이터 대신 가상 데모 데이터만 사용</span><span class="page-no">7 / 8</span></footer>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="8장 한계와 확장">
+    <div class="frame">
+      <header class="topline"><span>07 · 한계와 확장</span><span>공유 운영 전 추가 설계 필요</span></header>
+      <main>
+        <div class="section-head"><p class="eyebrow">LIMITS & NEXT STEPS</p><h2>공유 업무 시스템이 되려면 저장·권한·감사 기능을 더해야 합니다</h2></div>
+        <div class="plan-grid">
+          <article class="card plan-card"><div class="plan-label">검증</div><h3>실무자와 사례 시험</h3><p>동일한 입고·출고 사례로 검색 편의, 재고 판단과 파일 가져오기에서 막히는 곳을 확인합니다.</p></article>
+          <article class="card plan-card"><div class="plan-label">기반</div><h3>권한과 데이터 보호</h3><p>다중 사용자 DB, 로그인·권한, 변경 이력과 백업을 추가하고 접근·보관 기준을 정합니다.</p></article>
+          <article class="card plan-card"><div class="plan-label">도메인</div><h3>SOP·시스템 연동 검토</h3><p>회사별 원료 규정과 GMP 요구를 담당자와 검토한 뒤 ERP 연동과 공식 사용 가능성을 판단합니다.</p></article>
+        </div>
+        <p class="section-note">현재 MVP는 공개 시연용입니다. 동료와 데이터를 공유하지 않으며, 공식 재고 기록이나 GMP 기록 시스템으로 사용할 수 없습니다.</p>
+      </main>
+      <footer class="footline"><span>RawMaterial Hub · 김완규 · 분반 01</span><span class="page-no">8 / 8</span></footer>
+    </div>
+  </section>
+
 </body>
 </html>

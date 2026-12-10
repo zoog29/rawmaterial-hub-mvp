@@ -30,6 +30,12 @@ function migrateLegacySampleNames(state) {
   return changed ? { ...state, materials } : state;
 }
 
+function removeOrphanedBatches(state) {
+  const batchesWithTransactions = new Set(state.transactions.map((transaction) => transaction.batchId));
+  const batches = state.batches.filter((batch) => batchesWithTransactions.has(batch.id));
+  return batches.length === state.batches.length ? state : { ...state, batches };
+}
+
 export function saveAppState(state, storage) {
   storage.setItem(APP_STORAGE_KEY, JSON.stringify(state));
 }
@@ -40,7 +46,7 @@ export function loadAppState(storage, seedState) {
     try {
       const parsed = JSON.parse(saved);
       if (isAppState(parsed)) {
-        const migrated = migrateLegacySampleNames(parsed);
+        const migrated = removeOrphanedBatches(migrateLegacySampleNames(parsed));
         if (migrated !== parsed) saveAppState(migrated, storage);
         return migrated;
       }

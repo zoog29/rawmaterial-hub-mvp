@@ -897,7 +897,7 @@ function handleTransactionAction(event) {
 
   const transaction = appState.transactions.find((item) => item.id === transactionId);
   const label = transaction?.type === 'inbound' ? '입고' : '출고';
-  if (!window.confirm(`이 ${label} 내역을 삭제할까요? 연결된 재고를 다시 계산합니다.`)) return;
+  if (!window.confirm(`이 ${label} 내역을 삭제할까요? 연결된 재고를 다시 계산합니다. 해당 건의 마지막 거래라면 입고·시험 건도 함께 삭제됩니다.`)) return;
   const result = deleteTransaction(appState, transactionId);
   if (!result.ok) {
     showFeedback(result.reason === 'negative-stock'

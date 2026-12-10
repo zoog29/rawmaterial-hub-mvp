@@ -18,6 +18,7 @@ test('builds a minimal static deployment folder with all runtime modules and tem
     assert.ok(statSync(join(output, 'src/app.mjs')).isFile());
     assert.ok(statSync(join(output, 'src/import-data.mjs')).isFile());
     assert.ok(statSync(join(output, 'templates/RawMaterial-Hub-import-template.csv')).isFile());
+    assert.ok(statSync(join(output, 'examples/RawMaterial-Hub-import-sample.xlsx')).isFile());
     assert.match(readFileSync(join(output, 'index.html'), 'utf8'), /src\/app\.mjs/);
     assert.throws(() => statSync(join(output, 'tests')));
   } finally {

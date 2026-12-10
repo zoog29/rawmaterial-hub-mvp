@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
+import { readFile } from 'node:fs/promises';
 import {
   IMPORT_HEADERS,
   applyImportRows,
   parseCsvText,
   parseSpreadsheetFile,
+  validateImportRows,
 } from '../src/import-data.mjs';
+import { deleteTransaction } from '../src/inventory.mjs';
 
 const header = IMPORT_HEADERS.join(',');
 const row = [
@@ -76,6 +79,41 @@ test('parses the first worksheet of a normal XLSX workbook', async () => {
   assert.equal(rows[0].원료명, 'Alpha Raw');
   assert.equal(rows[0].시험번호, 'QC-900');
   assert.equal(rows[0]['입고 수량'], '12');
+});
+
+test('parses and validates the downloadable synthetic XLSX example', async () => {
+  const bytes = await readFile(new URL('../examples/RawMaterial-Hub-import-sample.xlsx', import.meta.url));
+  const rows = await parseSpreadsheetFile({
+    name: 'RawMaterial-Hub-import-sample.xlsx',
+    size: bytes.byteLength,
+    arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+  });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].원료명, '가상 원료 샘플 A');
+  assert.equal(rows[0].입고일, '2026-12-10');
+  assert.equal(rows[1]['시험 상태'], '진행 중');
+  assert.equal(validateImportRows(emptyState, rows).length, 2);
+});
+
+test('deleting each batch\'s last transaction removes the orphan batches so the same file can be imported again', async () => {
+  const bytes = await readFile(new URL('../examples/RawMaterial-Hub-import-sample.xlsx', import.meta.url));
+  const rows = await parseSpreadsheetFile({
+    name: 'RawMaterial-Hub-import-sample.xlsx',
+    size: bytes.byteLength,
+    arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+  });
+  let nextId = 0;
+  let state = applyImportRows(emptyState, rows, (kind) => `${kind}-${++nextId}`).state;
+
+  for (const transaction of [...state.transactions]) {
+    const result = deleteTransaction(state, transaction.id);
+    assert.equal(result.ok, true);
+    state = result.state;
+  }
+
+  assert.equal(state.transactions.length, 0);
+  assert.equal(state.batches.length, 0);
+  assert.equal(validateImportRows(state, rows).length, 2);
 });
 
 test('rejects XLSX ZIP entries whose decompressed length differs from the central-directory claim', async () => {

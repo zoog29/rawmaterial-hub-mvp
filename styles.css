@@ -112,6 +112,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .empty-row { padding: 24px 12px; color: var(--muted); text-align: center; }
 footer { padding: 4px 0 12px; color: var(--muted); font-size: 12px; text-align: center; }
 .import-panel .panel-heading-wide { align-items: center; }
+.import-downloads { display: flex; flex-wrap: wrap; gap: 8px; }
 .import-controls { display: grid; grid-template-columns: auto minmax(180px, 1fr) auto; align-items: center; gap: 12px; margin: 18px 0 12px; }
 .import-controls label { color: #344556; font-size: 13px; font-weight: 700; }
 .import-controls input[type="file"] { width: 100%; min-height: 42px; padding: 7px; border: 1px solid rgba(9,34,63,.24); border-radius: 4px; background: #fff; color: var(--navy); }

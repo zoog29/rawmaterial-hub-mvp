@@ -46,6 +46,28 @@ test('saves and restores app state from its namespaced key', () => {
   assert.deepEqual(storage.loadAppState(memory, seedState), changed);
 });
 
+test('migrates orphaned batches left by older transaction deletions', () => {
+  const savedState = {
+    materials: [
+      { id: 'm1', name: 'Sample A', manufacturer: 'Maker A' },
+      { id: 'm2', name: 'Sample B', manufacturer: 'Maker B' },
+    ],
+    batches: [
+      { id: 'b1', materialId: 'm1', lotNumber: 'LOT-1', testNumber: 'QC-1' },
+      { id: 'b2', materialId: 'm2', lotNumber: 'LOT-2', testNumber: 'QC-2' },
+    ],
+    transactions: [{ id: 't2', batchId: 'b2', type: 'inbound', quantity: 10, date: '2026-04-01' }],
+  };
+  const memory = createMemoryStorage([[storage.APP_STORAGE_KEY, JSON.stringify(savedState)]]);
+
+  const loaded = storage.loadAppState(memory, seedState);
+
+  assert.deepEqual(loaded.batches.map((batch) => batch.id), ['b2']);
+  assert.deepEqual(loaded.transactions, savedState.transactions);
+  assert.deepEqual(loaded.materials, savedState.materials);
+  assert.deepEqual(JSON.parse(memory.getItem(storage.APP_STORAGE_KEY)), loaded);
+});
+
 test('renames only legacy built-in material labels in saved state and preserves records', () => {
   const savedState = {
     materials: [

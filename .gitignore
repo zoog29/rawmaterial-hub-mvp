@@ -7,6 +7,7 @@
 node_modules/
 dist/
 coverage/
+.wrangler/
 RawMaterial-Hub-Portfolio.html
 
 # Editor and operating-system metadata
