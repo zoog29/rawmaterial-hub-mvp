@@ -20,6 +20,7 @@ const runtimeFiles = [
   'index.html',
   'styles.css',
   'RawMaterial-Hub-UI-Preview.html',
+  'slides/RawMaterial-Hub-final.html',
   'src/app.mjs',
   'src/batch-filters.mjs',
   'src/date-inputs.mjs',

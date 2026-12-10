@@ -16,6 +16,7 @@ test('builds a minimal static deployment folder with all runtime modules and tem
     assert.ok(statSync(join(output, 'index.html')).isFile());
     assert.ok(statSync(join(output, 'styles.css')).isFile());
     assert.ok(statSync(join(output, 'RawMaterial-Hub-UI-Preview.html')).isFile());
+    assert.ok(statSync(join(output, 'slides/RawMaterial-Hub-final.html')).isFile());
     assert.ok(statSync(join(output, 'src/app.mjs')).isFile());
     assert.ok(statSync(join(output, 'src/batch-filters.mjs')).isFile());
     assert.ok(statSync(join(output, 'src/import-data.mjs')).isFile());

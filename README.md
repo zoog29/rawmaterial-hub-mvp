@@ -1,8 +1,18 @@
 # RawMaterial Hub MVP (가상 데이터 데모)
 
-원료 재고·시험번호별 입고 건을 검색하고, 입고·출고와 시험·유효기간 현황을 확인하는 작은 브라우저 앱입니다. 실제 회사 자료나 ERP는 연결하지 않습니다.
+원료 재고·시험번호별 입고 건을 검색하고, 입고·출고와 시험·유효기간 현황을 확인하는 브라우저 MVP입니다. 실제 회사 자료나 ERP는 연결하지 않습니다.
 
-## 실행 방법
+## 바로 사용하기
+
+- **[MVP 웹앱 열기](https://rawmaterial-hub-mvp.pages.dev/)**
+- [발표자료 HTML 열기](https://rawmaterial-hub-mvp.pages.dev/slides/RawMaterial-Hub-final.html)
+- [GitHub 소스 저장소](https://github.com/zoog29/rawmaterial-hub-mvp)
+
+일반 사용자는 위 웹앱 링크만 열면 됩니다. Python 서버는 공개 앱을 사용하기 위한 단계가 아니라, 프로젝트 파일을 내려받은 사람이 로컬에서 개발·검토할 때 쓰는 선택 기능입니다.
+
+> 공개 앱은 가상 샘플 데이터로 시작합니다. 입력·수정한 내용은 사용 중인 브라우저의 localStorage에만 저장되며 다른 기기나 사람과 공유되지 않습니다. 브라우저 저장공간을 지우면 입력한 내용은 사라집니다. 실제 회사 자료나 민감한 정보는 입력하지 마세요.
+
+## 로컬 실행 (개발·검토용, 선택)
 
 프로젝트 폴더에서 Python 내장 서버를 실행합니다.
 
@@ -10,7 +20,7 @@
 python3 -m http.server 8000
 ```
 
-브라우저에서 `http://localhost:8000`을 엽니다. 실행을 마치려면 서버 터미널에서 `Ctrl+C`를 누릅니다.
+브라우저에서 `http://localhost:8000`을 엽니다. 실행을 마치려면 서버 터미널에서 `Ctrl+C`를 누릅니다. 서버 명령을 실행하지 않고 로컬 HTML 미리보기 파일을 열 수도 있습니다.
 
 ## 원료·시험·거래 수정
 
@@ -51,15 +61,15 @@ node agent/review-import.mjs "./원료입고.xlsx" --export-reviewed "./검토�
 - 입력한 자료는 현재 브라우저의 localStorage에만 저장되며 다른 기기나 브라우저와 공유되지 않습니다.
 - 브라우저 저장공간을 지우면 데모 시작 데이터로 다시 시작합니다.
 
-## 배포용 정적 파일 준비
+## 배포용 정적 파일 준비 (유지보수자)
 
-프로젝트 폴더에서 아래 명령을 실행하면 Cloudflare Pages 등 정적 호스팅에 올릴 `dist/` 폴더를 만듭니다.
+아래 명령은 Cloudflare Pages 등에 올릴 `dist/` 폴더를 준비합니다. 실행만으로 웹사이트가 배포되지는 않습니다. 발표자료는 `/slides/RawMaterial-Hub-final.html` 경로로 포함됩니다.
 
 ```bash
 node scripts/build-static.mjs --out dist
 ```
 
-Cloudflare Pages의 빌드 설정은 빌드 명령 `node scripts/build-static.mjs --out dist`, 출력 디렉터리 `dist`입니다. GitHub Pages를 사용할 경우에는 `dist/`의 파일을 Pages가 배포하는 브랜치/폴더에 올립니다. 공개 URL은 시크릿 창이나 다른 기기에서 확인해야 합니다.
+현재 Cloudflare Pages 프로젝트는 GitHub 자동 배포로 연결되어 있지 않으므로, 소스 변경이나 빌드만으로 공개 사이트가 바뀌지 않습니다. 배포 전 대상 프로젝트와 브랜치를 확인하고, 배포 후 공개 URL에서 앱·발표자료 링크를 확인하세요.
 
 ## 테스트
 
